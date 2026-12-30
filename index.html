@@ -825,6 +825,10 @@
               <input type="date" id="deadlineInput" />
             </div>
             <div>
+              <label>Deadline Time (IST)</label>
+              <input type="time" id="deadlineTimeInput" value="23:59" />
+            </div>
+            <div>
               <button class="btn green" onclick="updateDeadline()">Update Deadline</button>
             </div>
           </div>
@@ -1116,7 +1120,8 @@
         document.getElementById('welcomeSchoolName').textContent = "ST. VINCENT'S ACADEMY - ADMIN";
         document.getElementById('hdrSchoolName').textContent = "ST. VINCENT'S ACADEMY";
         document.querySelectorAll('.js-session').forEach(el => el.textContent = data.academic_year);
-        document.getElementById('deadlineInput').value = data.deadline || '';
+        document.getElementById('deadlineInput').value = splitDeadlineInputs(data.deadline).date;
+        document.getElementById('deadlineTimeInput').value = splitDeadlineInputs(data.deadline).time;
         if (data.admin_notice) document.getElementById('noticeInput').value = data.admin_notice;
         toast('Welcome, ADMIN!');
         goScreen('portal');
@@ -1314,7 +1319,8 @@
         document.getElementById('welcomeSchoolName').textContent = "ST. VINCENT'S ACADEMY - ADMIN";
         document.getElementById('hdrSchoolName').textContent = "ST. VINCENT'S ACADEMY";
         document.querySelectorAll('.js-session').forEach(el => el.textContent = data.academic_year);
-        document.getElementById('deadlineInput').value = data.deadline || '';
+        document.getElementById('deadlineInput').value = splitDeadlineInputs(data.deadline).date;
+        document.getElementById('deadlineTimeInput').value = splitDeadlineInputs(data.deadline).time;
         if (data.admin_notice) document.getElementById('noticeInput').value = data.admin_notice;
         populateAllClassDropdowns();
         updateHeaderSub();
@@ -1364,7 +1370,8 @@
           document.getElementById('welcomeSchoolName').textContent = "ST. VINCENT'S ACADEMY - ADMIN";
           document.getElementById('hdrSchoolName').textContent = "ST. VINCENT'S ACADEMY";
           document.querySelectorAll('.js-session').forEach(el => el.textContent = data.academic_year);
-          document.getElementById('deadlineInput').value = data.deadline || '';
+          document.getElementById('deadlineInput').value = splitDeadlineInputs(data.deadline).date;
+        document.getElementById('deadlineTimeInput').value = splitDeadlineInputs(data.deadline).time;
           if (data.admin_notice) document.getElementById('noticeInput').value = data.admin_notice;
           toast('Welcome, ADMIN!');
           goScreen('portal');
@@ -1502,11 +1509,46 @@
     };
   }
 
+  function parseDeadline(raw) {
+    if (!raw) return null;
+    if (raw instanceof Date) return isNaN(raw.getTime()) ? null : raw;
+    const s = String(raw).trim();
+    if (!s) return null;
+    const mFull = s.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})(?::(\d{2}))?/);
+    if (mFull) {
+      const dt = new Date(`${mFull[1]}-${mFull[2]}-${mFull[3]}T${mFull[4]}:${mFull[5]}:${mFull[6] || '00'}+05:30`);
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+    const mDate = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (mDate) {
+      const dt = new Date(`${mDate[1]}-${mDate[2]}-${mDate[3]}T23:59:59+05:30`);
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+    const dt = new Date(s);
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+
+  function splitDeadlineInputs(raw) {
+    const s = String(raw || '').trim();
+    const mFull = s.match(/^(\d{4}-\d{2}-\d{2})[T\s](\d{2}:\d{2})/);
+    if (mFull) return { date: mFull[1], time: mFull[2] };
+    const mDate = s.match(/^(\d{4}-\d{2}-\d{2})$/);
+    if (mDate) return { date: mDate[1], time: '23:59' };
+    const d = parseDeadline(raw);
+    if (d) {
+      const p = n => String(n).padStart(2, '0');
+      return { date: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, time: `${p(d.getHours())}:${p(d.getMinutes())}` };
+    }
+    return { date: '', time: '23:59' };
+  }
+
   function fmtDeadline(raw) {
     if (!raw) return '—';
-    const d = new Date(raw);
-    if (!isNaN(d.getTime())) {
-      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    const d = parseDeadline(raw);
+    if (d) {
+      const dateStr = d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      const timeStr = d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
+      return `${dateStr}, ${timeStr}`;
     }
     return String(raw).split(' GMT')[0];
   }
@@ -1519,8 +1561,8 @@
     document.querySelectorAll('#boardFilterSeg button').forEach(b => b.classList.toggle('active', b.dataset.board === SELECTED_BOARD));
     document.getElementById('classListHeading').textContent = `${SELECTED_BOARD} Classes — Upload Completion`;
 
-    const dlParsed = new Date(DASH.deadline || '');
-    const dlEnd = isNaN(dlParsed.getTime()) ? null : new Date(dlParsed.getFullYear(), dlParsed.getMonth(), dlParsed.getDate(), 23, 59, 59, 999).getTime();
+    const dlParsed = parseDeadline(DASH.deadline || '');
+    const dlEnd = dlParsed ? dlParsed.getTime() : null;
     const hrsLeft = dlEnd ? (dlEnd - Date.now()) / 3600000 : 9999;
     const isUrgent = Boolean(DASH.isOverdue || hrsLeft <= 48);
     const dlColor = isUrgent ? '#ef4444' : '#f97316';
@@ -1787,7 +1829,7 @@
 
   function buildTeacherReminder(t) {
     const items = (t.pending || []).map(p => `${p.className} (${p.name})`).join(', ');
-    return `ST. VINCENT'S ACADEMY — Reminder for ${t.name}: Please complete pending ${DASH.term} uploads (${items}) before ${DASH.deadline}.`;
+    return `ST. VINCENT'S ACADEMY — Reminder for ${t.name}: Please complete pending ${DASH.term} uploads (${items}) before ${fmtDeadline(DASH.deadline)}.`;
   }
   function copyAllOverdueReminder() {
     if (!DASH) return;
@@ -1809,7 +1851,11 @@
 
   function saveNotice() {
     const txt = document.getElementById('noticeInput').value.trim();
-    apiCall('setSetting', 'admin_notice', txt).then(() => toast('Broadcast notice saved!')).catch(e => toast('Error: ' + e.message));
+    apiCall('setSetting', 'admin_notice', txt).then(() => {
+      if (BOOT) BOOT.admin_notice = txt;
+      if (DASH) DASH.adminNotice = txt;
+      toast(txt ? 'Broadcast notice saved & sent to teachers!' : 'Broadcast notice cleared.');
+    }).catch(e => toast('Error: ' + e.message));
   }
   function clearNotice() {
     document.getElementById('noticeInput').value = '';
@@ -2346,11 +2392,9 @@
   function renderSettings() {
     renderStd10ModeBadge_();
     if (!DASH) return;
-    const raw = DASH.deadline || '';
-    const d = new Date(raw);
-    document.getElementById('deadlineInput').value = !isNaN(d.getTime())
-      ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
-      : String(raw).slice(0, 10);
+    const parts = splitDeadlineInputs(DASH.deadline || '');
+    document.getElementById('deadlineInput').value = parts.date;
+    document.getElementById('deadlineTimeInput').value = parts.time;
     document.getElementById('deadlineStatusNote').textContent = DASH.isOverdue
       ? `⚠️ Current deadline (${fmtDeadline(DASH.deadline)}) has passed. Incomplete classes are marked OVERDUE.`
       : `✅ Active deadline: ${fmtDeadline(DASH.deadline)}. Incomplete classes are marked PENDING.`;
@@ -2358,9 +2402,11 @@
 
   function updateDeadline() {
     const d = document.getElementById('deadlineInput').value;
+    const t = document.getElementById('deadlineTimeInput').value || '23:59';
     if (!d) return toast('Pick a deadline date.');
-    apiCall('setSetting', 'deadline', d).then(() => {
-      toast('Deadline updated!');
+    const combined = `${d}T${t}`;
+    apiCall('setSetting', 'deadline', combined).then(() => {
+      toast('Deadline updated to ' + fmtDeadline(combined) + '!');
       loadDashboard();
     }).catch(e => toast('Error: ' + e.message));
   }
