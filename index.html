@@ -1448,8 +1448,14 @@
     document.querySelectorAll('#boardFilterSeg button').forEach(b => b.classList.toggle('active', b.dataset.board === SELECTED_BOARD));
     document.getElementById('classListHeading').textContent = `${SELECTED_BOARD} Classes — Upload Completion`;
 
-    document.getElementById('dashMetaLine').textContent =
-      `Term: ${DASH.term} • Deadline: ${fmtDeadline(DASH.deadline)}${DASH.isOverdue ? ' (OVERDUE!)' : ''} • ${DASH.totalClasses} Classes • ${DASH.totalStudents} Students`;
+    const dlParsed = new Date(DASH.deadline || '');
+    const dlEnd = isNaN(dlParsed.getTime()) ? null : new Date(dlParsed.getFullYear(), dlParsed.getMonth(), dlParsed.getDate(), 23, 59, 59, 999).getTime();
+    const hrsLeft = dlEnd ? (dlEnd - Date.now()) / 3600000 : 9999;
+    const isUrgent = Boolean(DASH.isOverdue || hrsLeft <= 48);
+    const dlColor = isUrgent ? '#ef4444' : '#f97316';
+    const dlTag = DASH.isOverdue ? ' (OVERDUE!)' : (hrsLeft <= 48 ? ' (DUE SOON!)' : '');
+    document.getElementById('dashMetaLine').innerHTML =
+      `Term: ${escHtml(DASH.term)} &bull; <span style="color:${dlColor};font-weight:800">Deadline: ${escHtml(fmtDeadline(DASH.deadline))}${dlTag}</span> &bull; ${DASH.totalClasses} Classes &bull; ${DASH.totalStudents} Students`;
     document.getElementById('overallBarWrap').innerHTML = `
       <div class="row-between">
         <span><b>${DASH.overallPct}% Complete Overall</b> (${DASH.doneTasks} / ${DASH.totalTasks} uploads submitted)</span>
