@@ -513,6 +513,26 @@
         <div class="card">
           <div class="row-between">
             <div>
+              <h3 style="margin:0">Registered Staff &amp; Email Directory</h3>
+              <div style="font-size:12px;color:var(--muted)" id="approvedStaffMeta">Loading approved staff...</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <input type="text" id="staffSearchInp" placeholder="Search name, ID, email..." style="width:185px" oninput="renderApprovedStaff()" />
+              <button class="btn sm gold" onclick="openStaffModal(null)">+ Register Teacher</button>
+              <button class="btn sm ghost" onclick="loadApprovedStaff()">↻</button>
+            </div>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Teacher ID</th><th class="left">Full Name</th><th class="left">Registered Email ID</th><th>Account</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="approvedStaffTbody"><tr><td colspan="6">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <div>
               <h3 style="margin:0">Teacher-Wise Progress &amp; Overdue Alerts</h3>
               <div style="font-size:12px;color:var(--muted)" id="teacherSummaryLine">—</div>
             </div>
@@ -804,6 +824,29 @@
     </div>
   </div>
 
+  <!-- MODAL: REGISTER / EDIT TEACHER -->
+  <div id="staffModalBg" class="modal-bg hidden" onclick="if(event.target===this) closeModal('staffModalBg')">
+    <div class="modal" style="max-width:440px">
+      <h3 id="staffModalTitle">Register New Teacher</h3>
+      <div class="form-group">
+        <label>Teacher ID (leave blank to auto-assign)</label>
+        <input type="text" id="mStaffId" placeholder="e.g. SVA/T030" />
+      </div>
+      <div class="form-group">
+        <label>Teacher Full Name *</label>
+        <input type="text" id="mStaffName" placeholder="e.g. BISWAJIT SARKAR" />
+      </div>
+      <div class="form-group">
+        <label>Email Address *</label>
+        <input type="email" id="mStaffEmail" placeholder="teacher@gmail.com" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+        <button class="btn ghost" onclick="closeModal('staffModalBg')">Cancel</button>
+        <button class="btn gold" onclick="submitStaffModal()">Save &amp; Register</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: REPORT CARD PREVIEW -->
   <div id="previewModalBg" class="modal-bg hidden" onclick="if(event.target===this) closeModal('previewModalBg')">
     <div class="modal wide">
@@ -980,7 +1023,7 @@
 
   function goBack() {
     // 1. Close any open modal first
-    for (const mid of ['studentModalBg', 'subjectModalBg', 'previewModalBg']) {
+    for (const mid of ['studentModalBg', 'subjectModalBg', 'staffModalBg', 'previewModalBg']) {
       const m = document.getElementById(mid);
       if (m && !m.classList.contains('hidden')) { m.classList.add('hidden'); return true; }
     }
@@ -1023,7 +1066,7 @@
     if (btnEl) btnEl.classList.add('active');
     saveNav({ screen: 'portal', tab: name, board: SELECTED_BOARD, term: SELECTED_TERM, detailClassId: DETAIL_CLASS_ID });
     if (name === 'dashboard') { if (DASH) renderDashboard(); else loadDashboard(); }
-    if (name === 'teachers') renderTeachersTab();
+    if (name === 'teachers') { renderTeachersTab(); loadApprovedStaff(); }
     if (name === 'students') renderStudentsTable();
     if (name === 'subjects') loadSubjectsAdmin();
     if (name === 'settings') renderSettings();
@@ -1415,6 +1458,81 @@
   function quickExportDetail(fmt) {
     if (!DETAIL_CLASS_ID) return;
     exportOne(DETAIL_CLASS_ID, SELECTED_TERM, fmt, null);
+  }
+
+  /* REGISTERED / APPROVED STAFF DIRECTORY */
+  let APPROVED_STAFF = [];
+  function loadApprovedStaff() {
+    apiCall('getApprovedStaff').then(list => {
+      APPROVED_STAFF = Array.isArray(list) ? list : [];
+      renderApprovedStaff();
+    }).catch(e => {
+      document.getElementById('approvedStaffTbody').innerHTML = `<tr><td colspan="6" style="color:var(--danger)">Load error: ${escHtml(e.message)}</td></tr>`;
+    });
+  }
+  function renderApprovedStaff() {
+    const q = (document.getElementById('staffSearchInp').value || '').trim().toLowerCase();
+    const list = APPROVED_STAFF.filter(s =>
+      !q || s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)
+    );
+    const activeCount = APPROVED_STAFF.filter(s => s.active).length;
+    const pwdCount = APPROVED_STAFF.filter(s => s.active && s.hasPassword).length;
+    document.getElementById('approvedStaffMeta').textContent =
+      `${activeCount} approved teacher(s) • ${pwdCount} password set • Showing ${list.length}`;
+    const tbody = document.getElementById('approvedStaffTbody');
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="padding:12px;color:var(--muted)">No matching teachers found. Click <b>+ Register Teacher</b> to add one.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = list.map(s => `
+      <tr>
+        <td><b>${escHtml(s.id)}</b></td>
+        <td class="left"><b>${escHtml(s.name)}</b></td>
+        <td class="left"><code>${escHtml(s.email)}</code></td>
+        <td><span class="pill ${s.hasPassword ? 'ok' : 'pend'}">${s.hasPassword ? 'PASSWORD SET' : 'AWAITING SIGNUP'}</span></td>
+        <td><span class="pill ${s.active ? 'ok' : 'over'}">${s.active ? 'ACTIVE' : 'REMOVED'}</span></td>
+        <td style="white-space:nowrap">
+          <button class="btn sm ghost" onclick='openStaffModal(${JSON.stringify(s).replace(/'/g,"&#39;")})'>✏️ Edit</button>
+          ${s.active
+            ? `<button class="btn sm red" onclick="toggleStaffActive('${escAttr(s.email)}', false)">Remove</button>`
+            : `<button class="btn sm gold" onclick="toggleStaffActive('${escAttr(s.email)}', true)">Restore</button>`
+          }
+        </td>
+      </tr>`).join('');
+  }
+  function openStaffModal(st) {
+    document.getElementById('staffModalTitle').textContent = st ? `Edit Teacher — ${st.name}` : 'Register New Teacher';
+    document.getElementById('mStaffId').value = st ? st.id : '';
+    document.getElementById('mStaffName').value = st ? st.name : '';
+    document.getElementById('mStaffEmail').value = st ? st.email : '';
+    document.getElementById('staffModalBg').classList.remove('hidden');
+  }
+  function submitStaffModal() {
+    const entry = {
+      id: document.getElementById('mStaffId').value.trim(),
+      name: document.getElementById('mStaffName').value.trim(),
+      email: document.getElementById('mStaffEmail').value.trim().toLowerCase(),
+    };
+    if (!entry.name || !entry.email || !entry.email.includes('@')) {
+      return toast('Enter a valid Teacher Name and Email ID.');
+    }
+    toast('Saving teacher...');
+    apiCall('addOrUpdateApprovedStaff', entry).then(res => {
+      if (res && res.error) return toast(res.error, 4500);
+      APPROVED_STAFF = res.staff || [];
+      closeModal('staffModalBg');
+      renderApprovedStaff();
+      toast('Teacher registered! They can now create an 8+ char password.');
+    }).catch(e => toast('Save error: ' + e.message, 5000));
+  }
+  function toggleStaffActive(email, restore) {
+    if (!restore && !confirm(`Remove "${email}" from approved teachers? They will no longer be able to log in.`)) return;
+    apiCall('removeApprovedStaff', email, restore).then(res => {
+      if (res && res.error) return toast(res.error);
+      APPROVED_STAFF = res.staff || [];
+      renderApprovedStaff();
+      toast(restore ? 'Teacher restored!' : 'Teacher removed.');
+    }).catch(e => toast('Error: ' + e.message, 4500));
   }
 
   /* TEACHERS & OVERDUE ALERTS */
