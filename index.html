@@ -1327,6 +1327,9 @@
       setLoginBoard(SELECTED_BOARD);
       ['login','portal'].forEach(s => document.getElementById('screen-' + s).classList.toggle('hidden', s !== 'portal'));
       document.getElementById('appHeader').classList.remove('hidden');
+      const bNavInit = document.getElementById('bottomNav');
+      if (bNavInit) bNavInit.classList.remove('hidden');
+      syncAdminNav_(nav.tab || 'dashboard');
       updateHeaderSub();
       TAB_HISTORY = [{ tab: 'dashboard', detailClassId: '' }];
       if (nav.tab && nav.tab !== 'dashboard') {
