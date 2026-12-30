@@ -1967,10 +1967,15 @@
     students.forEach(st => {
       html += `<tr><td>${st.rollNo}</td><td class="left"><b>${escHtml(st.studentName)}</b></td><td class="${st.attendanceText==='-'?'missing':''}">${escHtml(st.attendanceText)}</td>`;
       st.subjects.forEach(sr => {
-        const subGraded = isGraded || sr.evalMode === 'GRADED';
-        const val = subGraded ? (sr.grade || '-') : (sr.score !== '' ? `${sr.score} (${sr.grade||'-'})` : '-');
-        const miss = val === '-';
-        html += `<td class="${miss?'missing':''}">${escHtml(val)}</td>`;
+        const isAb = sr.isAbsent || String(sr.score || '').toLowerCase() === 'ab' || String(sr.grade || '').toLowerCase() === 'ab';
+        if (isAb) {
+          html += `<td style="color:var(--danger);font-weight:800">Ab</td>`;
+        } else {
+          const subGraded = isGraded || sr.evalMode === 'GRADED';
+          const val = subGraded ? (sr.grade || '-') : (sr.score !== '' ? `${sr.score} (${sr.grade||'-'})` : '-');
+          const miss = val === '-';
+          html += `<td class="${miss?'missing':''}">${escHtml(val)}</td>`;
+        }
       });
       if (!isGraded) {
         html += `<td>${st.disciplineMarks!==''?st.disciplineMarks:'-'}</td><td><b>${st.grandTotal!==''?st.grandTotal:'-'}</b></td><td>${st.percentage!==''?st.percentage+'%':'-'}</td><td>${st.overallGrade||'-'}</td>`;
@@ -1990,10 +1995,17 @@
     const st = LAST_COMPILED.students.find(s => s.admissionNo === admNo);
     if (!st) return;
     const isGraded = LAST_COMPILED.classInfo.graded_only;
-    const rows = st.subjects.map(sr => (isGraded || sr.evalMode === 'GRADED')
-      ? `<tr><td class="left">${escHtml(sr.subject)}</td><td><b>${sr.grade||'-'}</b></td></tr>`
-      : `<tr><td class="left">${escHtml(sr.subject)}</td><td>100</td><td>${sr.score!==''?sr.score:'-'}</td><td>${sr.classHighest||0}</td><td><b>${sr.grade||'-'}</b></td></tr>`
-    ).join('');
+    const rows = st.subjects.map(sr => {
+      const isAb = sr.isAbsent || String(sr.score || '').toLowerCase() === 'ab' || String(sr.grade || '').toLowerCase() === 'ab';
+      if (isAb) {
+        return (isGraded || sr.evalMode === 'GRADED')
+          ? `<tr><td class="left">${escHtml(sr.subject)}</td><td style="color:var(--danger);font-weight:800">Ab</td></tr>`
+          : `<tr><td class="left">${escHtml(sr.subject)}</td><td>100</td><td style="color:var(--danger);font-weight:800">Ab</td><td>${sr.classHighest||0}</td><td style="color:var(--danger);font-weight:800">Ab</td></tr>`;
+      }
+      return (isGraded || sr.evalMode === 'GRADED')
+        ? `<tr><td class="left">${escHtml(sr.subject)}</td><td><b>${sr.grade||'-'}</b></td></tr>`
+        : `<tr><td class="left">${escHtml(sr.subject)}</td><td>100</td><td>${sr.score!==''?sr.score:'-'}</td><td>${sr.classHighest||0}</td><td><b>${sr.grade||'-'}</b></td></tr>`;
+    }).join('');
     let chart = '';
     if (!isGraded && st.subjects.length) {
       const cfg = {
@@ -2001,7 +2013,7 @@
         data: {
           labels: st.subjects.map(s => s.subject.slice(0, 10)),
           datasets: [
-            { label: 'Student', data: st.subjects.map(s => s.score === '' ? 0 : Number(s.score)), backgroundColor: '#1e3a8a' },
+            { label: 'Student', data: st.subjects.map(s => (s.score === '' || String(s.score).toLowerCase() === 'ab') ? 0 : Number(s.score)), backgroundColor: '#1e3a8a' },
             { label: 'Class Highest', data: st.subjects.map(s => Number(s.classHighest || 0)), backgroundColor: '#93c5fd' },
           ],
         },
