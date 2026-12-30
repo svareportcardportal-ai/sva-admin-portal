@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-board="CISCE">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ST. VINCENT'S ACADEMY — Admin Portal</title>
+  <style>
+    :root {
+      --gold-1: #f7d774;
+      --gold-2: #e5b842;
+      --gold-grad: linear-gradient(90deg, #f8e08e 0%, #eab949 50%, #d49d2a 100%);
+
+      /* LIGHT MODE — CISCE (Royal Blue) */
+      --bg: #eef2fb;
+      --surface: #ffffff;
+      --surface-alt: #f4f7fd;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #c7d4ea;
+      --primary: #1d4ed8;
+      --primary-grad: linear-gradient(120deg, #191d5e 0%, #1e3a8a 55%, #0e63b4 100%);
+      --hdr-grad: linear-gradient(120deg, #191d5e 0%, #1e3a8a 55%, #0e63b4 100%);
+      --hero-grad: linear-gradient(155deg, #1b1f63 0%, #1e3a8a 48%, #0c62b8 100%);
+      --chk-accent: #64748b; /* GREY checkboxes in light mode */
+      --accent: #0f766e;
+      --amber: #b45309;
+      --danger: #dc2626;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --pend-bg: #fef3c7;
+      --over-bg: #fee2e2;
+      --chip-bg: #eff6ff;
+      --chip-border: #bfdbfe;
+      --glass-card: rgba(255, 255, 255, 0.16);
+      --glass-border: rgba(255, 255, 255, 0.34);
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    /* TRUE BLACK DARK MODE — CISCE */
+    [data-theme="dark"] {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-alt: #121212;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #262626;
+      --primary: #60a5fa;
+      --primary-grad: linear-gradient(120deg, #000000 0%, #0d1b3e 65%, #1e3a8a 100%);
+      --hdr-grad: linear-gradient(120deg, #000000 0%, #0d1b3e 65%, #1e3a8a 100%);
+      --hero-grad: linear-gradient(160deg, #000000 0%, #0f172a 55%, #1e3a8a 100%);
+      --chk-accent: #27272a; /* BLACK/CHARCOAL checkboxes in dark mode */
+      --accent: #14b8a6;
+      --amber: #f59e0b;
+      --danger: #f87171;
+      --ok: #4ade80;
+      --ok-bg: rgba(22, 163, 74, 0.22);
+      --pend-bg: rgba(217, 119, 6, 0.22);
+      --over-bg: rgba(220, 38, 38, 0.24);
+      --chip-bg: #111827;
+      --chip-border: #374151;
+      --glass-card: rgba(0, 0, 0, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+    }
+
+    /* LIGHT MODE — CBSE (Olive Green) */
+    [data-board="CBSE"] {
+      --bg: #eff4ea;
+      --surface: #ffffff;
+      --surface-alt: #f4f8ef;
+      --border: #c5d4b2;
+      --primary: #4d6b24;
+      --primary-grad: linear-gradient(120deg, #1e2e12 0%, #3e5b1f 55%, #5f7f2d 100%);
+      --hdr-grad: linear-gradient(120deg, #1e2e12 0%, #3e5b1f 55%, #5f7f2d 100%);
+      --hero-grad: linear-gradient(155deg, #1d2d12 0%, #3d5a1e 50%, #658630 100%);
+      --chk-accent: #64748b;
+      --accent: #3f6212;
+      --chip-bg: #f1f5e6;
+      --chip-border: #84a94c;
+    }
+
+    /* TRUE BLACK DARK MODE — CBSE (Olive Green accents on Black) */
+    [data-theme="dark"][data-board="CBSE"] {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-alt: #11150e;
+      --text: #eef4e6;
+      --muted: #9ca3af;
+      --border: #2a3322;
+      --primary: #a3c95c;
+      --primary-grad: linear-gradient(120deg, #000000 0%, #16230e 65%, #3d5a1e 100%);
+      --hdr-grad: linear-gradient(120deg, #000000 0%, #16230e 65%, #3d5a1e 100%);
+      --hero-grad: linear-gradient(160deg, #000000 0%, #141f0d 55%, #3d5a1e 100%);
+      --chk-accent: #27272a;
+      --accent: #84cc16;
+      --chip-bg: #141b0f;
+      --chip-border: #4d6b24;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); transition: background .25s, color .25s; min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    /* HERO LOGIN (EXACT MATCH TO REPORT CARD APK) */
+    .hero-screen {
+      min-height: 100vh; background: var(--hero-grad); position: relative; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px 18px 28px; color: #fff;
+    }
+    .ribbon-tl { position: absolute; top: 0; left: 0; width: 150px; height: 150px; pointer-events: none; }
+    .ribbon-br { position: absolute; bottom: 0; right: 0; width: 170px; height: 170px; pointer-events: none; }
+    .hero-top-bar { width: 100%; max-width: 420px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; z-index: 3; }
+    .board-switch-mini { display: inline-flex; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 3px; gap: 2px; }
+    .board-switch-mini button { background: transparent; color: rgba(255,255,255,0.85); border: none; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .board-switch-mini button.active { background: var(--gold-grad); color: #1b1605; }
+    .sun-moon-pill { display: inline-flex; align-items: center; gap: 2px; cursor: pointer; background: rgba(255,255,255,0.18); border: 1.5px solid var(--gold-1); border-radius: 999px; padding: 3px; backdrop-filter: blur(8px); }
+    .sm-dot { width: 26px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+    [data-theme="light"] .sm-sun { background: #fff; }
+    [data-theme="dark"] .sm-moon { background: #000; }
+
+    .hero-crest { width: 128px; height: 128px; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45)); z-index: 2; margin-bottom: 6px; }
+    .hero-school { font-family: Georgia, 'Times New Roman', serif; font-size: 24px; font-weight: 800; letter-spacing: 0.7px; text-align: center; margin: 0 0 8px; z-index: 2; }
+    .gold-pill { background: var(--gold-grad); color: #1f1907; font-weight: 800; font-size: 12.5px; letter-spacing: 1.4px; padding: 6px 22px; border-radius: 999px; z-index: 2; margin-bottom: 7px; }
+    .motto { font-size: 11px; font-weight: 700; letter-spacing: 3.2px; color: var(--gold-1); display: flex; align-items: center; gap: 10px; margin-bottom: 18px; z-index: 2; }
+    .motto::before, .motto::after { content: ""; width: 26px; height: 1.5px; background: var(--gold-1); opacity: .85; }
+
+    .glass-login {
+      width: 100%; max-width: 390px; background: var(--glass-card); border: 1.2px solid var(--glass-border);
+      border-radius: 22px; padding: 20px 20px 22px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.4); z-index: 2; text-align: center;
+    }
+    .cap-badge { width: 56px; height: 56px; border-radius: 50%; margin: -4px auto 10px; background: rgba(255,255,255,0.14); border: 2px solid var(--gold-1); display: flex; align-items: center; justify-content: center; }
+    .glass-login h2 { margin: 0 0 14px; font-size: 18px; font-weight: 700; }
+    .pill-input {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 12px; padding: 0 14px; height: 48px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,0.42);
+      background: rgba(255,255,255,0.09);
+      transition: border-color .2s, background .2s, box-shadow .2s;
+    }
+    .pill-input:focus-within {
+      border-color: var(--gold-1);
+      background: rgba(255,255,255,0.14);
+      box-shadow: 0 0 0 3px rgba(247,215,116,0.18);
+    }
+    .pill-input input[type=email], .pill-input input[type=password], .pill-input input[type=text] {
+      flex: 1; min-width: 0; width: 100%; height: 100%;
+      padding: 0 !important; margin: 0 !important;
+      border: none !important; border-radius: 0 !important;
+      background: transparent !important;
+      color: #fff !important; font-size: 14.5px !important; outline: none !important;
+      box-shadow: none !important;
+    }
+    .pill-input input::placeholder { color: rgba(255,255,255,0.68); }
+    .pill-input .eye-btn {
+      flex-shrink: 0; background: none; border: none;
+      color: rgba(255,255,255,0.82); cursor: pointer; font-size: 15px; padding: 4px;
+    }
+    .login-row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin: 2px 4px 16px; }
+    .login-row label { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: #fff; cursor: pointer; font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+    .login-row input[type=checkbox] {
+      appearance: none; -webkit-appearance: none; width: 15px; height: 15px; flex-shrink: 0;
+      border: 1.8px solid rgba(255,255,255,0.7); border-radius: 4px; background: transparent; margin: 0; position: relative; cursor: pointer;
+    }
+    .login-row input[type=checkbox]:checked { background: #64748b; border-color: #cbd5e1; }
+    [data-theme="dark"] .login-row input[type=checkbox]:checked { background: #000; border-color: #9ca3af; }
+    .login-row input[type=checkbox]:checked::after { content: "✓"; color: #fff; font-size: 10px; font-weight: 900; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -55%); }
+    .forgot-link { color: var(--gold-1); font-weight: 700; cursor: pointer; background: none; border: none; font-size: 12.5px; padding: 0; }
+    .gold-cta { width: 100%; padding: 13px; border: none; border-radius: 999px; background: var(--gold-grad); color: #1b1605; font-size: 15px; font-weight: 800; letter-spacing: 1px; cursor: pointer; }
+    .gold-cta:hover { filter: brightness(1.04); }
+    .hero-note { margin-top: 12px; font-size: 11px; color: rgba(255,255,255,0.75); line-height: 1.4; }
+
+    /* LOGO / BADGES */
+    .logo-top { width: 38px; height: 38px; object-fit: contain; background: transparent; flex-shrink: 0; }
+    .admin-badge { display: inline-flex; align-items: center; gap: 4px; background: var(--gold-grad); color: #1b1605; font-size: 9.5px; font-weight: 800; letter-spacing: .8px; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; vertical-align: middle; }
+    .admin-badge.soft { background: rgba(247,215,116,0.18); color: var(--gold-1); border: 1px solid rgba(247,215,116,0.5); }
+    .board-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; color: #fff; letter-spacing: .4px; }
+    .board-tag.CISCE { background: #1e3a8a; }
+    .board-tag.CBSE { background: #4d6b24; }
+
+    /* HEADER */
+    header { background: var(--hdr-grad); color: #fff; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 40; border-bottom: 2px solid var(--gold-2); }
+    .hdr-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .hdr-title { font-family: Georgia, serif; font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .hdr-sub { font-size: 11px; opacity: .88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px; }
+    .hdr-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .icon-btn { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.28); padding: 6px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .icon-btn:hover { background: rgba(255,255,255,0.24); }
+
+    /* FORMS & BUTTONS */
+    label { display: block; font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .4px; }
+    select, input[type=text], input[type=email], input[type=password], input[type=number], input[type=date], textarea {
+      width: 100%; padding: 9px 11px; border: 1.2px solid var(--border); border-radius: 10px; font-size: 13.5px; background: var(--surface-alt); color: var(--text);
+    }
+    textarea { resize: vertical; min-height: 68px; }
+    .btn { background: var(--hdr-grad); color: #fff; border: none; padding: 9px 15px; border-radius: 999px; font-weight: 700; cursor: pointer; font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .btn.gold { background: var(--gold-grad); color: #1b1605; }
+    .btn.sm { padding: 6px 11px; font-size: 11.5px; border-radius: 999px; }
+    .btn.full { width: 100%; padding: 12px; font-size: 14px; }
+    .btn.green { background: var(--gold-grad); color: #1b1605; }
+    .btn.amber { background: var(--amber); color: #fff; }
+    .btn.red { background: var(--danger); color: #fff; }
+    .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn.cisce { background: #1e3a8a; color: #fff; }
+    .btn.cbse { background: #4d6b24; color: #fff; }
+    .btn:hover { opacity: .92; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* NAV */
+    nav { background: var(--surface); border-bottom: 1px solid var(--border); display: flex; overflow-x: auto; padding: 0 6px; }
+    nav button { background: none; border: none; padding: 12px 12px; font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; font-size: 12.5px; }
+    nav button.active { color: var(--primary); border-bottom-color: var(--gold-2); }
+
+    /* LAYOUT & CARDS */
+    .wrap { max-width: 1140px; margin: 14px auto; padding: 0 12px 44px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 15px; margin-bottom: 14px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; cursor: pointer; transition: transform .12s, border-color .15s; }
+    .kpi-card:hover { transform: translateY(-1px); border-color: var(--gold-2); }
+    .kpi-card.active-cisce { border-color: #1d4ed8; box-shadow: 0 0 0 2px rgba(29,78,216,0.22); }
+    .kpi-card.active-cbse { border-color: #658630; box-shadow: 0 0 0 2px rgba(101,134,48,0.25); }
+    .kpi-label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin: 4px 0 2px; line-height: 1.1; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); }
+
+    /* PROGRESS BAR (MATCHES TEACHER GOLD BAR) */
+    .pbar { background: var(--border); border-radius: 999px; height: 12px; overflow: hidden; margin: 6px 0; }
+    .pbar.lg { height: 13px; }
+    .pfill { background: var(--gold-grad); height: 100%; transition: width .35s ease; }
+    .pfill.cisce { background: #1d4ed8; }
+    .pfill.cbse { background: #658630; }
+    .pfill.warn { background: #d97706; }
+    .pfill.overdue { background: var(--danger); }
+
+    /* CLASS CARDS GRID (CISCE / CBSE DRILLDOWN) */
+    .class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; margin-top: 12px; }
+    .class-card { background: var(--surface-alt); border: 1.2px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; transition: all .15s; text-align: left; }
+    .class-card:hover { border-color: var(--gold-2); transform: translateY(-1px); }
+    .class-card.complete { border-left: 4px solid var(--ok); }
+    .class-card.overdue { border-left: 4px solid var(--danger); }
+    .class-card.pending { border-left: 4px solid var(--gold-2); }
+    .class-card-title { font-weight: 800; font-size: 13.5px; margin: 4px 0 2px; color: var(--text); }
+    .class-card-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+
+    /* SUBJECT STATUS CARDS */
+    .sub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 10px; margin-top: 10px; }
+    .sub-card { background: var(--surface-alt); border: 1.2px solid var(--border); border-radius: 12px; padding: 11px; display: flex; flex-direction: column; gap: 5px; }
+    .sub-card.SUBMITTED { border-left: 4px solid var(--ok); }
+    .sub-card.PENDING { border-left: 4px solid var(--gold-2); }
+    .sub-card.OVERDUE { border-left: 4px solid var(--danger); }
+
+    /* PILLS & CHIPS */
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; margin: 1px; }
+    .pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill.pend { background: var(--pend-bg); color: var(--amber); }
+    .pill.over { background: var(--over-bg); color: var(--danger); }
+    .pill.info { background: var(--chip-bg); color: var(--primary); border: 1px solid var(--chip-border); }
+    .seg-bar { display: inline-flex; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 999px; padding: 3px; gap: 3px; flex-wrap: wrap; }
+    .seg-bar button { background: transparent; border: none; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 12px; color: var(--muted); cursor: pointer; }
+    .seg-bar button.active { background: var(--hdr-grad); color: #fff; }
+    .seg-bar button.active.cisce { background: #1e3a8a; color: #fff; }
+    .seg-bar button.active.cbse { background: #4d6b24; color: #fff; }
+
+    /* TABLES */
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 6px 6px; text-align: center; }
+    th { background: #1e293b; color: #fff; position: sticky; top: 0; font-size: 11px; z-index: 2; }
+    [data-theme="dark"] th { background: #000000; color: var(--gold-1); }
+    [data-board="CBSE"] th { background: #2d4416; }
+    [data-theme="dark"][data-board="CBSE"] th { background: #000000; color: #a3c95c; }
+    td.left, th.left { text-align: left; }
+    td.missing { background: var(--over-bg); color: var(--danger); font-weight: 700; }
+
+    /* MODAL */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal { background: var(--surface); color: var(--text); border: 1.5px solid var(--gold-2); border-radius: 16px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+    .modal.wide { max-width: 780px; }
+    .modal h3 { margin: 0 0 12px; }
+
+    /* BANNER & TOAST */
+    .warn-banner { background: var(--pend-bg); border: 1px solid var(--gold-2); color: var(--text); border-radius: 12px; padding: 10px 12px; font-size: 12px; margin-bottom: 12px; line-height: 1.45; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #000; color: #fff; border: 1px solid var(--gold-2); padding: 10px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 600; display: none; z-index: 9999; max-width: 90vw; text-align: center; }
+
+    /* GIF GALLERY */
+    .gif-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 10px; }
+    .gif-card { border: 1.5px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; background: var(--surface-alt); cursor: pointer; }
+    .gif-card.selected { border-color: var(--gold-2); background: var(--chip-bg); }
+    .gif-card img { width: 108px; height: 108px; object-fit: contain; display: block; margin: 0 auto 8px; border-radius: 10px; }
+
+    /* CUSTOM CHECKBOXES: GREY IN LIGHT MODE, BLACK IN DARK MODE */
+    .chk-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--text); cursor: pointer; text-transform: none; }
+    .chk-inline input[type=checkbox] {
+      appearance: none; -webkit-appearance: none; width: 16px; height: 16px; flex-shrink: 0;
+      border: 2px solid #9ca3af; border-radius: 4px; background: var(--surface); margin: 0; position: relative; cursor: pointer;
+    }
+    .chk-inline input[type=checkbox]:checked { background: #64748b; border-color: #64748b; }
+    [data-theme="dark"] .chk-inline input[type=checkbox]:checked { background: #000; border-color: #9ca3af; }
+    .chk-inline input[type=checkbox]:checked::after { content: "✓"; color: #fff; font-size: 11px; font-weight: 900; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -55%); }
+  </style>
+</head>
+<body>
+
+  <!-- UNIFIED HERO WELCOME + ADMIN LOGIN (SAME AS REPORT CARD APK) -->
+  <div id="screen-login" class="hero-screen">
+    <svg class="ribbon-tl" viewBox="0 0 180 180" fill="none">
+      <defs><linearGradient id="gtl" x1="0" y1="0" x2="180" y2="180"><stop offset="0%" stop-color="#f8e08e"/><stop offset="60%" stop-color="#d49d2a"/><stop offset="100%" stop-color="rgba(212,157,42,0)"/></linearGradient></defs>
+      <path d="M0 0 H100 Q45 40 0 120 Z" fill="url(#gtl)" opacity="0.9"/>
+    </svg>
+    <svg class="ribbon-br" viewBox="0 0 180 180" fill="none">
+      <defs><linearGradient id="gbr" x1="180" y1="180" x2="0" y2="0"><stop offset="0%" stop-color="#f8e08e"/><stop offset="60%" stop-color="#d49d2a"/><stop offset="100%" stop-color="rgba(212,157,42,0)"/></linearGradient></defs>
+      <path d="M180 180 H60 Q130 135 180 55 Z" fill="url(#gbr)" opacity="0.9"/>
+    </svg>
+
+    <div class="hero-top-bar">
+      <div class="board-switch-mini">
+        <button id="loginBtnCISCE" class="active" onclick="setLoginBoard('CISCE')">CISCE</button>
+        <button id="loginBtnCBSE" onclick="setLoginBoard('CBSE')">CBSE</button>
+      </div>
+      <div class="sun-moon-pill" onclick="toggleTheme()">
+        <span class="sm-dot sm-sun">☀️</span>
+        <span class="sm-dot sm-moon">🌙</span>
+      </div>
+    </div>
+
+    <img class="hero-crest js-crest-big" src="assets/SVA_Logo_Transparent.gif" alt="St. Vincent's Academy Crest" />
+    <h1 class="hero-school" id="welcomeSchoolName">ST. VINCENT’S ACADEMY</h1>
+    <div class="gold-pill">ADMIN PORTAL</div>
+    <div class="motto">DREAM TO ACHIEVE</div>
+
+    <div class="glass-login">
+      <div class="cap-badge">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      </div>
+      <h2>Admin Login</h2>
+      <div class="pill-input">
+        <input type="email" id="loginEmail" placeholder="Admin Email ID" autocomplete="email" />
+      </div>
+      <div class="pill-input">
+        <input type="password" id="loginPin" placeholder="4-Digit PIN" onkeydown="if(event.key==='Enter') doAdminLogin()" />
+        <button class="eye-btn" type="button" onclick="togglePinVis()" aria-label="Show or hide PIN">👁</button>
+      </div>
+      <div class="login-row">
+        <label><input type="checkbox" id="rememberMe" checked /> Remember Me</label>
+        <button class="forgot-link" type="button" onclick="openForgotModal()">Forgot PIN?</button>
+      </div>
+      <button class="gold-cta" onclick="doAdminLogin()">&#10140; LOGIN</button>
+      <div class="hero-note">Authorized Principal / Admin only &bull; CISCE &amp; CBSE &bull; Session <span class="js-session">2026-27</span></div>
+    </div>
+  </div>
+
+  <!-- FORGOT PIN EMAIL OTP MODAL -->
+  <div id="forgotModal" class="modal-bg hidden" onclick="if(event.target===this) closeForgotModal()">
+    <div class="modal" style="max-width:390px">
+      <h3>Reset PIN via Email OTP</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px">Enter your registered admin email to receive a 6-digit OTP.</p>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="otpEmail" placeholder="principal@school.edu" style="margin-bottom:10px" />
+      </div>
+      <button class="btn gold full" style="margin-bottom:12px" onclick="requestOtp()">Send 6-Digit OTP</button>
+
+      <div id="otpStep2" class="hidden" style="border-top:1px solid var(--border);padding-top:12px">
+        <div class="form-group">
+          <label>6-Digit OTP</label>
+          <input type="text" id="otpCode" placeholder="Enter OTP from email" style="margin-bottom:8px" />
+        </div>
+        <div class="form-group">
+          <label>New PIN (4+ digits)</label>
+          <input type="password" id="otpNewPin" placeholder="Enter new PIN" style="margin-bottom:12px" />
+        </div>
+        <button class="btn full" onclick="submitOtpReset()">Reset PIN</button>
+      </div>
+      <button class="btn ghost full" style="margin-top:8px" onclick="closeForgotModal()">Close</button>
+    </div>
+  </div>
+
+  <!-- SHARED HEADER -->
+  <header id="appHeader" class="hidden">
+    <div class="hdr-left">
+      <button class="icon-btn" id="hdrBackBtn" onclick="goBack()" title="Go to previous tab">&larr; Back</button>
+      <img class="logo-top js-crest-top" src="assets/SVA_Logo_Transparent.gif" alt="SVA Crest" />
+      <div>
+        <div class="hdr-title">
+          <span id="hdrSchoolName">ST. VINCENT'S ACADEMY</span>
+          <span class="admin-badge soft">ADMIN</span>
+        </div>
+        <div class="hdr-sub" id="hdrUserInfo">ADMIN • Session 2026-27 • CISCE</div>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button class="icon-btn" onclick="refreshAll()" title="Refresh Live Data">↻ Refresh</button>
+      <button class="icon-btn" onclick="toggleTheme()" title="Toggle Light/Dark Mode">🌓</button>
+      <button class="icon-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </header>
+
+  <!-- SCREEN 3: ADMIN PORTAL -->
+  <div id="screen-portal" class="hidden">
+    <nav id="mainNav">
+      <button class="active" data-tab="dashboard" onclick="showTab('dashboard', this)">📊 Upload Status</button>
+      <button data-tab="teachers" onclick="showTab('teachers', this)">👩 Teachers &amp; Alerts</button>
+      <button data-tab="students" onclick="showTab('students', this)">🎓 Students</button>
+      <button data-tab="subjects" onclick="showTab('subjects', this)">📚 Subjects</button>
+      <button data-tab="compile" onclick="showTab('compile', this)">🗂 Master &amp; Export</button>
+      <button data-tab="settings" onclick="showTab('settings', this)">⚙️ Deadlines &amp; Assets</button>
+    </nav>
+
+    <div class="wrap">
+      <div id="backendUpgradeBanner" class="warn-banner hidden">
+        <b>Heads up:</b> Your live Google Apps Script deployment is running the older backend script. Paste the updated <code>cloud_webapp/Code.gs</code> and <code>ApiBridge.gs</code> into Apps Script and deploy a <b>New version</b> to enable saving new students, subject Graded/Marks edits, and teacher-wise attribution. Existing monitoring &amp; PDF/DOCX exports continue to work normally right now!
+      </div>
+
+      <!-- TAB 1: DASHBOARD (CLASS-WISE -> SUBJECT-WISE DRILLDOWN) -->
+      <div id="tab-dashboard">
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <h3 style="margin:0">Live School Upload Progress</h3>
+              <div style="font-size:12px;color:var(--muted)" id="dashMetaLine">Loading live status...</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <div class="seg-bar" id="termSeg">
+                <button class="active" data-val="SEM_1" onclick="setTerm('SEM_1')">SEM 1</button>
+                <button data-val="SEM_2" onclick="setTerm('SEM_2')">SEM 2</button>
+              </div>
+              <button class="btn sm ghost" onclick="loadDashboard()">↻ Refresh</button>
+            </div>
+          </div>
+          <div id="overallBarWrap" style="margin-top:8px"></div>
+        </div>
+
+        <!-- BOARD KPI CARDS (CLICK TO SWITCH CISCE / CBSE) -->
+        <div class="kpi-grid">
+          <div class="kpi-card active-cisce" id="kpiCISCE" onclick="selectBoard('CISCE')">
+            <div class="row-between">
+              <span class="kpi-label">CISCE (ICSE) Board</span>
+              <span class="board-tag CISCE">19 CLASSES</span>
+            </div>
+            <div class="kpi-val" id="kpiCISCEVal">—%</div>
+            <div class="pbar"><div class="pfill cisce" id="kpiCISCEBar" style="width:0%"></div></div>
+            <div class="kpi-sub" id="kpiCISCESub">Click to view all CISCE classes</div>
+          </div>
+          <div class="kpi-card" id="kpiCBSE" onclick="selectBoard('CBSE')">
+            <div class="row-between">
+              <span class="kpi-label">CBSE Board</span>
+              <span class="board-tag CBSE">10 CLASSES</span>
+            </div>
+            <div class="kpi-val" id="kpiCBSEVal">—%</div>
+            <div class="pbar"><div class="pfill cbse" id="kpiCBSEBar" style="width:0%"></div></div>
+            <div class="kpi-sub" id="kpiCBSESub">Click to view all CBSE classes</div>
+          </div>
+          <div class="kpi-card" onclick="showTab('teachers')">
+            <div class="kpi-label">Pending / Overdue Tasks</div>
+            <div class="kpi-val" id="kpiPendingVal" style="color:var(--danger)">—</div>
+            <div class="kpi-sub" id="kpiPendingSub">Tap to open alerts &amp; teachers</div>
+          </div>
+          <div class="kpi-card" onclick="showTab('students')">
+            <div class="kpi-label">Total Students</div>
+            <div class="kpi-val" id="kpiStudentsVal">—</div>
+            <div class="kpi-sub" id="kpiStudentsSub">Tap to add / edit students</div>
+          </div>
+        </div>
+
+        <!-- VIEW A: ALL CLASSES FOR SELECTED BOARD -->
+        <div class="card" id="classListPanel">
+          <div class="row-between">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <h3 style="margin:0" id="classListHeading">CISCE Classes — Upload Completion</h3>
+              <div class="seg-bar" id="boardFilterSeg">
+                <button class="active cisce" data-board="CISCE" onclick="selectBoard('CISCE')">CISCE (19)</button>
+                <button class="cbse" data-board="CBSE" onclick="selectBoard('CBSE')">CBSE (10)</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <select id="classStatusFilter" style="width:140px" onchange="renderClassCards()">
+                <option value="ALL">All Statuses</option>
+                <option value="PENDING">Incomplete Only</option>
+                <option value="COMPLETE">100% Complete</option>
+              </select>
+              <input type="text" id="classSearchInp" placeholder="Search class..." style="width:150px" oninput="renderClassCards()" />
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px">Click any class card below to inspect <b>subject-wise upload status</b>.</div>
+          <div class="class-grid" id="classCardsGrid"></div>
+        </div>
+
+        <!-- VIEW B: SUBJECT-WISE DRILLDOWN FOR CLICKED CLASS -->
+        <div class="card hidden" id="classDetailPanel">
+          <div class="row-between">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <button class="btn sm ghost" onclick="closeClassDetail()">&larr; All <span id="backBoardLabel">CISCE</span> Classes</button>
+              <h3 style="margin:0" id="detailClassName">CLASS</h3>
+              <span class="board-tag CISCE" id="detailBoardTag">CISCE</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn sm ghost" onclick="jumpToStudentsForDetail()">🎓 Students</button>
+              <button class="btn sm ghost" onclick="jumpToSubjectsForDetail()">📚 Subjects</button>
+              <button class="btn sm" onclick="jumpToCompileForDetail()">🗂 Master</button>
+              <button class="btn sm amber" onclick="quickExportDetail('PDF')">PDF</button>
+              <button class="btn sm amber" onclick="quickExportDetail('DOCX')">DOCX</button>
+            </div>
+          </div>
+          <div id="detailProgressWrap" style="margin-top:10px"></div>
+          <h4 style="margin:14px 0 4px">Scholastic Subjects &amp; Class Teacher Panel Upload Status</h4>
+          <div class="sub-grid" id="detailSubjectsGrid"></div>
+          <h4 style="margin:14px 0 4px">Non-Scholastic / Co-Scholastic (PD) Subjects (Graded inside Class Teacher Panel)</h4>
+          <div id="detailPDWrap" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: TEACHERS & OVERDUE ALERTS -->
+      <div id="tab-teachers" class="hidden">
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <h3 style="margin:0">Teacher-Wise Progress &amp; Overdue Alerts</h3>
+              <div style="font-size:12px;color:var(--muted)" id="teacherSummaryLine">—</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn sm amber" onclick="copyAllOverdueReminder()">📋 Copy All Pending Reminder</button>
+              <button class="btn sm ghost" onclick="loadDashboard()">↻ Refresh</button>
+            </div>
+          </div>
+          <div class="scroll">
+            <table id="teachersTable">
+              <thead><tr><th class="left">Teacher</th><th>Role</th><th>Class Teacher Of</th><th>Progress</th><th>Pending / Overdue</th><th>Action</th></tr></thead>
+              <tbody id="teachersTbody"><tr><td colspan="6">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" id="unassignedCard">
+          <h3 style="margin-top:0">Unassigned Subjects / Class Teacher Slots</h3>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 8px">These class items are not yet linked to any registered teacher profile and are still pending.</p>
+          <div id="unassignedWrap"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">Post Broadcast Notice (Shown in Portal)</h3>
+          <textarea id="noticeInput" placeholder="e.g. Final deadline for SEM 1 marks & HPC remarks is 15 March 2027."></textarea>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn green" onclick="saveNotice()">Save Notice</button>
+            <button class="btn ghost" onclick="clearNotice()">Clear Notice</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: STUDENT MANAGEMENT -->
+      <div id="tab-students" class="hidden">
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <h3 style="margin:0">Student Roster Management</h3>
+              <div style="font-size:12px;color:var(--muted)">Add new students, edit Name / Registration No / Roll No / Gender, or transfer between classes &amp; sections.</div>
+            </div>
+            <button class="btn green" onclick="openStudentModal(null)">+ Add Student</button>
+          </div>
+          <div class="grid" style="margin-top:12px">
+            <div>
+              <label>Board</label>
+              <select id="stuBoardSel" onchange="populateClassSelect('stuClassSel', this.value); renderStudentsTable()">
+                <option value="CISCE">CISCE (ICSE)</option>
+                <option value="CBSE">CBSE</option>
+              </select>
+            </div>
+            <div>
+              <label>Class &amp; Section</label>
+              <select id="stuClassSel" onchange="renderStudentsTable()"></select>
+            </div>
+            <div>
+              <label>Search Student</label>
+              <input type="text" id="stuSearchInp" placeholder="Name, Reg No, or Roll..." oninput="renderStudentsTable()" />
+            </div>
+          </div>
+          <div style="margin-top:8px;font-size:12px;font-weight:700;color:var(--primary)" id="stuCountLabel">—</div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Roll</th><th>Registration / Adm No</th><th class="left">Student Name</th><th>Gender</th><th>Class</th><th>Actions</th></tr></thead>
+              <tbody id="studentsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <h4 style="margin:0">Removed / Inactive Students</h4>
+            <button class="btn sm ghost" onclick="loadInactiveStudents()">Load Removed List</button>
+          </div>
+          <div id="inactiveStudentsWrap" style="margin-top:8px;font-size:12px;color:var(--muted)">Click "Load Removed List" to inspect or restore removed students.</div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SUBJECT MANAGEMENT (SCHOLASTIC & NON-SCHOLASTIC, GRADED vs MARKS) -->
+      <div id="tab-subjects" class="hidden">
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <h3 style="margin:0">Scholastic &amp; Non-Scholastic Subjects</h3>
+              <div style="font-size:12px;color:var(--muted)">Configure whether each subject is <b>Scholastic (Academic)</b> or <b>Non-Scholastic (PD)</b>, and whether it is <b>Graded Only</b> (e.g. Value Education in some classes) or <b>Numeric Marks (U/20 + S/80)</b>.</div>
+            </div>
+            <button class="btn green" onclick="openSubjectModal(null)">+ Add Subject</button>
+          </div>
+          <div class="grid" style="margin-top:12px">
+            <div>
+              <label>Board</label>
+              <select id="subBoardSel" onchange="populateClassSelect('subClassSel', this.value); loadSubjectsAdmin()">
+                <option value="CISCE">CISCE (ICSE)</option>
+                <option value="CBSE">CBSE</option>
+              </select>
+            </div>
+            <div>
+              <label>Class &amp; Section</label>
+              <select id="subClassSel" onchange="loadSubjectsAdmin()"></select>
+            </div>
+          </div>
+          <div id="subClassNote" style="font-size:12px;color:var(--primary);font-weight:700;margin-top:8px"></div>
+
+          <h4 style="margin:14px 0 4px">Scholastic (Academic) Subjects</h4>
+          <div class="scroll">
+            <table>
+              <thead><tr><th class="left">Subject Name</th><th>Evaluation Mode</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="acadSubTbody"></tbody>
+            </table>
+          </div>
+
+          <h4 style="margin:16px 0 4px">Non-Scholastic / Co-Scholastic (PD) Subjects</h4>
+          <div class="scroll">
+            <table>
+              <thead><tr><th class="left">Subject Name</th><th>Evaluation Mode</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="pdSubTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: MASTER MARKSHEET & PDF/DOCX EXPORTS -->
+      <div id="tab-compile" class="hidden">
+        <div class="card">
+          <div class="row-between">
+            <h3 style="margin:0">Master Marksheet Preview &amp; One-Click Exports</h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn sm" onclick="loadCompiled()">Compile Preview</button>
+              <button class="btn sm amber" onclick="doExport('PDF')">Export Class PDF</button>
+              <button class="btn sm amber" onclick="doExport('DOCX')">Export Class DOCX</button>
+            </div>
+          </div>
+          <div class="grid" style="margin-top:12px">
+            <div>
+              <label>Board</label>
+              <select id="cmpBoardSel" onchange="populateClassSelect('cmpClassSel', this.value)">
+                <option value="CISCE">CISCE (ICSE)</option>
+                <option value="CBSE">CBSE</option>
+              </select>
+            </div>
+            <div>
+              <label>Class &amp; Section</label>
+              <select id="cmpClassSel"></select>
+            </div>
+            <div>
+              <label>Term / Mode</label>
+              <select id="cmpModeSel">
+                <option value="SEM_1">SEM 1 Only</option>
+                <option value="SEM_2">SEM 2 Only</option>
+                <option value="YEARLY" selected>Yearly Average</option>
+              </select>
+            </div>
+            <div>
+              <label>Filter Student</label>
+              <input type="text" id="cmpSearchInp" placeholder="Search student..." oninput="renderCompiledTable()" />
+            </div>
+          </div>
+          <div id="compileSummary" style="margin-top:8px;font-size:12px;color:var(--muted)"></div>
+          <div class="scroll" id="compileWrap" style="margin-top:8px">Select a class and click <b>Compile Preview</b>.</div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <h4 style="margin:0">Batch Export Queue (Selected Board)</h4>
+              <div style="font-size:11.5px;color:var(--muted)">Exports classes one-by-one safely so Google Apps Script never times out.</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <select id="batchFmt" style="width:100px"><option value="PDF">PDF</option><option value="DOCX">DOCX</option></select>
+              <button class="btn sm green" onclick="startBatchExport()" id="batchExportBtn">Export All Board Classes</button>
+            </div>
+          </div>
+          <div id="batchProgressWrap" style="margin-top:8px"></div>
+          <div id="exportHistoryWrap" style="margin-top:8px;font-size:12px"></div>
+        </div>
+      </div>
+
+      <!-- TAB 6: DEADLINES, BRAND GIF ASSETS & LINKS -->
+      <div id="tab-settings" class="hidden">
+        <div class="card">
+          <h3 style="margin-top:0">Global Deadline Management</h3>
+          <div class="grid" style="align-items:end">
+            <div>
+              <label>Submission Deadline Date</label>
+              <input type="date" id="deadlineInput" />
+            </div>
+            <div>
+              <button class="btn green" onclick="updateDeadline()">Update Deadline</button>
+            </div>
+          </div>
+          <div id="deadlineStatusNote" style="margin-top:8px;font-size:12.5px;color:var(--muted)"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">SVA Animated Crest GIF Assets</h3>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 8px">All animated GIF assets from the Teacher App are bundled right here. Tap any crest to use it on the Welcome &amp; Login screens (the transparent GIF stays in the compact header for perfect dark/light mode blending).</p>
+          <div class="gif-grid" id="gifGallery">
+            <div class="gif-card selected" data-src="assets/SVA_Logo_Transparent.gif" onclick="pickCrest('assets/SVA_Logo_Transparent.gif')">
+              <img src="assets/SVA_Logo_Transparent.gif" alt="Transparent Animated Crest" />
+              <div style="font-weight:700;font-size:12px">Transparent Animated</div>
+              <div style="font-size:11px;color:var(--muted)">SVA_Logo_Transparent.gif</div>
+            </div>
+            <div class="gif-card" data-src="assets/SVA_Logo_Animated.gif" onclick="pickCrest('assets/SVA_Logo_Animated.gif')">
+              <img src="assets/SVA_Logo_Animated.gif" alt="Animated Crest" />
+              <div style="font-weight:700;font-size:12px">Standard Animated</div>
+              <div style="font-size:11px;color:var(--muted)">SVA_Logo_Animated.gif</div>
+            </div>
+            <div class="gif-card" data-src="assets/SVA_Logo_Animated_HD.gif" onclick="pickCrest('assets/SVA_Logo_Animated_HD.gif')">
+              <img src="assets/SVA_Logo_Animated_HD.gif" alt="HD Animated Crest" />
+              <div style="font-weight:700;font-size:12px">HD Animated Crest</div>
+              <div style="font-size:11px;color:var(--muted)">SVA_Logo_Animated_HD.gif</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">Quick Links</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn sm cisce" style="text-decoration:none" href="https://docs.google.com/spreadsheets/d/1h98GTnKDxOd1n5aS1qH3QwH--KPz94aNQlo9mUNXuuo/edit" target="_blank">📊 School Index Google Sheet</a>
+            <a class="btn sm ghost" style="text-decoration:none" href="https://shyammishra-ai.github.io/sva-report-card/" target="_blank">🌐 Teacher Upload Portal</a>
+            <a class="btn sm ghost" style="text-decoration:none" href="https://drive.google.com/drive/folders/1R4iCZiRGK4ZYqaDBD9EDuVu9TfTchViY" target="_blank">📁 Google Drive Root Folder</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT STUDENT -->
+  <div id="studentModalBg" class="modal-bg hidden" onclick="if(event.target===this) closeModal('studentModalBg')">
+    <div class="modal">
+      <h3 id="stuModalTitle">Add New Student</h3>
+      <div class="form-group">
+        <label>Class &amp; Section *</label>
+        <select id="mStuClass"></select>
+      </div>
+      <div class="form-group">
+        <label>Student Full Name *</label>
+        <input type="text" id="mStuName" placeholder="e.g. AADRIK KONER" />
+      </div>
+      <div class="grid">
+        <div class="form-group">
+          <label>Registration / Adm No *</label>
+          <input type="text" id="mStuAdm" placeholder="e.g. SVA/26-27/0901" />
+        </div>
+        <div class="form-group">
+          <label>Roll Number *</label>
+          <input type="number" id="mStuRoll" min="1" placeholder="e.g. 47" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Gender</label>
+        <select id="mStuGender">
+          <option value="Boy">Boy</option>
+          <option value="Girl">Girl</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+        <button class="btn ghost" onclick="closeModal('studentModalBg')">Cancel</button>
+        <button class="btn green" onclick="submitStudentModal()">Save Student</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT SUBJECT -->
+  <div id="subjectModalBg" class="modal-bg hidden" onclick="if(event.target===this) closeModal('subjectModalBg')">
+    <div class="modal">
+      <h3 id="subModalTitle">Add Subject</h3>
+      <div class="form-group">
+        <label>Subject Name *</label>
+        <input type="text" id="mSubName" placeholder="e.g. Value Education / Robotics / MATHS" />
+      </div>
+      <div class="form-group">
+        <label>Category (Scholastic vs Non-Scholastic)</label>
+        <select id="mSubType" onchange="onSubTypeChangeModal()">
+          <option value="ACADEMIC">Scholastic (Academic Subject)</option>
+          <option value="PD">Non-Scholastic / Co-Scholastic (PD)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Evaluation Mode (Graded vs Numeric Marks)</label>
+        <select id="mSubEval">
+          <option value="MARKS">Numeric Marks (Unit /20 + Sem /80 = /100)</option>
+          <option value="GRADED">Graded Only (A+ .. E, excluded from % total)</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+        <button class="btn ghost" onclick="closeModal('subjectModalBg')">Cancel</button>
+        <button class="btn green" onclick="submitSubjectModal()">Save Subject</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REPORT CARD PREVIEW -->
+  <div id="previewModalBg" class="modal-bg hidden" onclick="if(event.target===this) closeModal('previewModalBg')">
+    <div class="modal wide">
+      <div class="row-between" style="margin-bottom:10px">
+        <h3 style="margin:0">Report Card Preview</h3>
+        <button class="btn sm ghost" onclick="closeModal('previewModalBg')">✕ Close</button>
+      </div>
+      <div id="previewModalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  const SVA_API_URL = 'https://script.google.com/macros/s/AKfycbxb3qwbkrF3pFWzfgY2R1HG3lDVKsEnT-j1t5-vlIY4GJm6d3VLG9r2CjwFELLNwMo51A/exec';
+
+  function apiCall(fn, ...args) {
+    const token = localStorage.getItem('sva_admin_token') || '';
+    return fetch(SVA_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn, args, token }),
+    })
+    .then(r => r.json())
+    .then(j => {
+      if (j && j.__err) {
+        if (j.__err === 'SESSION_EXPIRED' && ADMIN) {
+          ADMIN = null;
+          localStorage.removeItem('sva_admin_token');
+          toast('Session expired — please sign in again.', 4500);
+          goScreen('login');
+        }
+        throw new Error(j.__err);
+      }
+      return j ? j.data : null;
+    });
+  }
+
+  let BOOT = null;
+  let ADMIN = null;
+  let DASH = null;
+  let LAST_COMPILED = null;
+  let SELECTED_BOARD = 'CISCE';
+  let SELECTED_TERM = 'SEM_1';
+  let DETAIL_CLASS_ID = '';
+  let CURRENT_TAB = 'dashboard';
+  let TAB_HISTORY = [];
+  let IS_GOING_BACK = false;
+  let EDIT_STUDENT_CTX = null;
+  let EDIT_SUBJECT_CTX = null;
+  let EXPORT_HISTORY = [];
+
+  function toast(msg, ms = 3200) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.style.display = 'none', ms);
+  }
+
+  function togglePinVis() {
+    const inp = document.getElementById('loginPin');
+    if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+  function openForgotModal() {
+    const em = document.getElementById('loginEmail').value.trim();
+    if (em) document.getElementById('otpEmail').value = em;
+    document.getElementById('otpStep2').classList.add('hidden');
+    document.getElementById('forgotModal').classList.remove('hidden');
+  }
+  function closeForgotModal() {
+    document.getElementById('forgotModal').classList.add('hidden');
+  }
+  function requestOtp() {
+    const em = document.getElementById('otpEmail').value.trim();
+    if (!em || !em.includes('@')) return toast('Enter a valid email address.');
+    toast('Sending 6-digit OTP...');
+    apiCall('sendPinResetOtp', em).then(res => {
+      if (res && res.error) return toast(res.error, 4500);
+      toast((res && res.message) || 'OTP sent to your email!', 4500);
+      document.getElementById('otpStep2').classList.remove('hidden');
+    }).catch(e => toast('OTP error: ' + e.message, 5000));
+  }
+  function submitOtpReset() {
+    const em = document.getElementById('otpEmail').value.trim();
+    const code = document.getElementById('otpCode').value.trim();
+    const np = document.getElementById('otpNewPin').value.trim();
+    if (!code || np.length < 4) return toast('Enter the OTP and a 4+ digit new PIN.');
+    toast('Resetting PIN...');
+    apiCall('resetPinWithOtp', em, code, np).then(res => {
+      if (res && res.error) return toast(res.error, 4500);
+      toast((res && res.message) || 'PIN reset! Please log in.', 4500);
+      document.getElementById('loginEmail').value = em;
+      document.getElementById('loginPin').value = '';
+      closeForgotModal();
+    }).catch(e => toast('Reset error: ' + e.message, 5000));
+  }
+  function setLoginBoard(b) {
+    SELECTED_BOARD = b;
+    applyBoardTheme(b);
+    const cBtn = document.getElementById('loginBtnCISCE');
+    const bBtn = document.getElementById('loginBtnCBSE');
+    if (cBtn) cBtn.classList.toggle('active', b === 'CISCE');
+    if (bBtn) bBtn.classList.toggle('active', b === 'CBSE');
+  }
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    localStorage.setItem('sva_admin_theme', t);
+  }
+  function toggleTheme() {
+    applyTheme((document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark');
+  }
+
+  function applyBoardTheme(b) {
+    document.documentElement.setAttribute('data-board', b || 'CISCE');
+  }
+
+  function pickCrest(src) {
+    localStorage.setItem('sva_admin_crest', src);
+    document.querySelectorAll('.js-crest-big').forEach(img => {
+      img.onerror = () => { img.src = 'assets/SVA_Logo_Transparent.gif'; };
+      img.src = src;
+    });
+    document.querySelectorAll('#gifGallery .gif-card').forEach(c => {
+      c.classList.toggle('selected', c.dataset.src === src);
+    });
+    toast('Crest GIF updated!');
+  }
+
+  function saveNav(patch) {
+    try {
+      const cur = JSON.parse(localStorage.getItem('sva_admin_nav') || '{}');
+      localStorage.setItem('sva_admin_nav', JSON.stringify(Object.assign({}, cur, patch)));
+    } catch (e) {}
+  }
+  function getNav() {
+    try { return JSON.parse(localStorage.getItem('sva_admin_nav') || '{}'); } catch (e) { return {}; }
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+  function escHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+  function escAttr(s) { return escHtml(s); }
+
+  function goScreen(name) {
+    if (name === 'welcome') name = 'login';
+    ['login','portal'].forEach(s => document.getElementById('screen-' + s).classList.toggle('hidden', s !== name));
+    document.getElementById('appHeader').classList.toggle('hidden', name !== 'portal');
+    saveNav({ screen: name });
+    if (name === 'portal') {
+      applyBoardTheme(SELECTED_BOARD);
+      updateHeaderSub();
+      populateAllClassDropdowns();
+      pushTabHistory_(CURRENT_TAB, DETAIL_CLASS_ID);
+      loadDashboard();
+    }
+  }
+
+  function updateHeaderSub() {
+    document.getElementById('hdrUserInfo').textContent =
+      `ADMIN: ${ADMIN ? (ADMIN.name || ADMIN.email) : ''} • Session ${BOOT ? BOOT.academic_year : '2026-27'} • ${SELECTED_BOARD} • ${SELECTED_TERM}`;
+  }
+
+  function pushTabHistory_(tab, detailCid) {
+    if (IS_GOING_BACK) return;
+    const entry = { tab: tab || 'dashboard', detailClassId: detailCid || '' };
+    const last = TAB_HISTORY[TAB_HISTORY.length - 1];
+    if (last && last.tab === entry.tab && last.detailClassId === entry.detailClassId) return;
+    TAB_HISTORY.push(entry);
+    if (TAB_HISTORY.length > 30) TAB_HISTORY.shift();
+  }
+
+  function goBack() {
+    // 1. Close any open modal first
+    for (const mid of ['studentModalBg', 'subjectModalBg', 'previewModalBg']) {
+      const m = document.getElementById(mid);
+      if (m && !m.classList.contains('hidden')) { m.classList.add('hidden'); return true; }
+    }
+    // 2. If on a class subject-wise drilldown, return to the board's class list
+    if (CURRENT_TAB === 'dashboard' && DETAIL_CLASS_ID) {
+      closeClassDetail();
+      return true;
+    }
+    // 3. Pop previous tab from history
+    if (TAB_HISTORY.length > 1) {
+      TAB_HISTORY.pop();
+      const prev = TAB_HISTORY[TAB_HISTORY.length - 1];
+      IS_GOING_BACK = true;
+      showTab(prev.tab);
+      if (prev.tab === 'dashboard') {
+        if (prev.detailClassId && DASH) openClassDetail(prev.detailClassId);
+        else closeClassDetail();
+      }
+      IS_GOING_BACK = false;
+      return true;
+    }
+    // 4. Fallback: return to dashboard tab if on another tab
+    if (CURRENT_TAB !== 'dashboard') {
+      IS_GOING_BACK = true;
+      showTab('dashboard');
+      IS_GOING_BACK = false;
+      return true;
+    }
+    return false;
+  }
+  window.svaGoBack = goBack;
+
+  function showTab(name, btnEl) {
+    CURRENT_TAB = name;
+    pushTabHistory_(name, name === 'dashboard' ? DETAIL_CLASS_ID : '');
+    ['dashboard','teachers','students','subjects','compile','settings'].forEach(k =>
+      document.getElementById('tab-' + k).classList.toggle('hidden', k !== name)
+    );
+    document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    if (btnEl) btnEl.classList.add('active');
+    saveNav({ screen: 'portal', tab: name, board: SELECTED_BOARD, term: SELECTED_TERM, detailClassId: DETAIL_CLASS_ID });
+    if (name === 'dashboard') { if (DASH) renderDashboard(); else loadDashboard(); }
+    if (name === 'teachers') renderTeachersTab();
+    if (name === 'students') renderStudentsTable();
+    if (name === 'subjects') loadSubjectsAdmin();
+    if (name === 'settings') renderSettings();
+  }
+
+  function init() {
+    applyTheme(localStorage.getItem('sva_admin_theme') || 'dark');
+    const savedCrest = localStorage.getItem('sva_admin_crest') || 'assets/SVA_Logo_Transparent.gif';
+    pickCrest(savedCrest);
+    try { EXPORT_HISTORY = JSON.parse(localStorage.getItem('sva_admin_exports') || '[]'); } catch (e) {}
+    renderExportHistory();
+
+    // Immediately restore Remember Me session so login screen never flashes on reopen
+    const saved = localStorage.getItem('sva_admin_profile');
+    const rem = localStorage.getItem('sva_admin_remember') === '1';
+    if (saved) {
+      try {
+        ADMIN = JSON.parse(saved);
+        document.getElementById('loginEmail').value = ADMIN.email || '';
+      } catch (e) {}
+    }
+    const savedToken = localStorage.getItem('sva_admin_token') || '';
+    if (rem && savedToken && ADMIN && ADMIN.email) {
+      const nav = getNav();
+      SELECTED_BOARD = nav.board || 'CISCE';
+      SELECTED_TERM = nav.term || 'SEM_1';
+      DETAIL_CLASS_ID = nav.detailClassId || '';
+      setTermUI(SELECTED_TERM);
+      applyBoardTheme(SELECTED_BOARD);
+      setLoginBoard(SELECTED_BOARD);
+      ['login','portal'].forEach(s => document.getElementById('screen-' + s).classList.toggle('hidden', s !== 'portal'));
+      document.getElementById('appHeader').classList.remove('hidden');
+      updateHeaderSub();
+      TAB_HISTORY = [{ tab: 'dashboard', detailClassId: '' }];
+      if (nav.tab && nav.tab !== 'dashboard') {
+        showTab(nav.tab);
+      }
+      apiCall('getBootstrapData').then(data => {
+        BOOT = data;
+        if (data.school_name) {
+          document.getElementById('welcomeSchoolName').textContent = data.school_name;
+          document.getElementById('hdrSchoolName').textContent = data.school_name;
+        }
+        document.querySelectorAll('.js-session').forEach(el => el.textContent = data.academic_year);
+        document.getElementById('deadlineInput').value = data.deadline || '';
+        if (data.admin_notice) document.getElementById('noticeInput').value = data.admin_notice;
+        populateAllClassDropdowns();
+        updateHeaderSub();
+        loadDashboard();
+        if (CURRENT_TAB === 'students') renderStudentsTable();
+        if (CURRENT_TAB === 'subjects') loadSubjectsAdmin();
+      }).catch(() => goScreen('login'));
+    } else {
+      apiCall('getPublicInfo').then(data => {
+        if (data.school_name) {
+          document.getElementById('welcomeSchoolName').textContent = data.school_name;
+          document.getElementById('hdrSchoolName').textContent = data.school_name;
+        }
+        document.querySelectorAll('.js-session').forEach(el => el.textContent = data.academic_year);
+      }).catch(() => {});
+    }
+  }
+
+  function doAdminLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pin = document.getElementById('loginPin').value.trim();
+    const remember = document.getElementById('rememberMe').checked;
+    if (!email || !email.includes('@')) return toast('Enter a valid ADMIN email address.');
+    if (pin.length < 4) return toast('Enter an ADMIN PIN (at least 4 characters).');
+    toast('Signing in as ADMIN...');
+
+    apiCall('adminLoginOrRegister', email, pin)
+      .catch(err => {
+        if (String(err.message).includes('Unknown action')) {
+          document.getElementById('backendUpgradeBanner').classList.remove('hidden');
+          return apiCall('loginOrRegister', email, pin);
+        }
+        throw err;
+      })
+      .then(res => {
+        if (res && res.error) return toast(res.error, 4500);
+        if (res.token) localStorage.setItem('sva_admin_token', res.token);
+        ADMIN = (res && res.profile) ? res.profile : { email, name: 'Admin', role: 'ADMIN' };
+        ADMIN.role = 'ADMIN';
+        localStorage.setItem('sva_admin_profile', JSON.stringify(ADMIN));
+        if (remember) {
+          localStorage.setItem('sva_admin_remember', '1');
+        } else {
+          localStorage.removeItem('sva_admin_remember');
+        }
+        localStorage.removeItem('sva_admin_pin');
+        apiCall('getBootstrapData').then(data => {
+          BOOT = data;
+          if (data.school_name) {
+            document.getElementById('welcomeSchoolName').textContent = data.school_name;
+            document.getElementById('hdrSchoolName').textContent = data.school_name;
+          }
+          document.querySelectorAll('.js-session').forEach(el => el.textContent = data.academic_year);
+          document.getElementById('deadlineInput').value = data.deadline || '';
+          if (data.admin_notice) document.getElementById('noticeInput').value = data.admin_notice;
+          toast('Welcome, ADMIN!');
+          goScreen('portal');
+        }).catch(e => toast('Data load error: ' + e.message, 5000));
+      })
+      .catch(e => toast('Login error: ' + e.message, 5000));
+  }
+
+  function doLogout() {
+    const tok = localStorage.getItem('sva_admin_token') || '';
+    if (tok) apiCall('logoutSession', tok).catch(() => {});
+    ADMIN = null; BOOT = null;
+    localStorage.removeItem('sva_admin_token');
+    localStorage.removeItem('sva_admin_profile');
+    localStorage.removeItem('sva_admin_remember');
+    localStorage.removeItem('sva_admin_pin');
+    localStorage.removeItem('sva_admin_nav');
+    document.getElementById('loginPin').value = '';
+    goScreen('login');
+  }
+
+  function refreshAll() {
+    apiCall('getBootstrapData').then(data => {
+      BOOT = data;
+      populateAllClassDropdowns();
+      loadDashboard();
+      if (CURRENT_TAB === 'students') renderStudentsTable();
+      if (CURRENT_TAB === 'subjects') loadSubjectsAdmin();
+      toast('Live data refreshed!');
+    }).catch(e => toast('Refresh error: ' + e.message));
+  }
+
+  /* DROPDOWN HELPERS */
+  function populateClassSelect(elId, board, selectCid) {
+    const sel = document.getElementById(elId);
+    if (!sel || !BOOT) return;
+    const prev = selectCid || sel.value;
+    const list = BOOT.classes.filter(c => c.board === board);
+    sel.innerHTML = list.map(c => `<option value="${c.class_id}">${escHtml(c.display_name)} (${c.student_count})</option>`).join('');
+    if (prev && list.some(c => c.class_id === prev)) sel.value = prev;
+  }
+
+  function populateAllClassDropdowns() {
+    if (!BOOT) return;
+    populateClassSelect('stuClassSel', document.getElementById('stuBoardSel').value || SELECTED_BOARD);
+    populateClassSelect('subClassSel', document.getElementById('subBoardSel').value || SELECTED_BOARD);
+    populateClassSelect('cmpClassSel', document.getElementById('cmpBoardSel').value || SELECTED_BOARD);
+    const mSel = document.getElementById('mStuClass');
+    if (mSel) {
+      mSel.innerHTML = BOOT.classes.map(c => `<option value="${c.class_id}">[${c.board}] ${escHtml(c.display_name)}</option>`).join('');
+    }
+  }
+
+  /* TERM & BOARD SELECTION */
+  function setTermUI(term) {
+    document.querySelectorAll('#termSeg button').forEach(b => b.classList.toggle('active', b.dataset.val === term));
+  }
+  function setTerm(term) {
+    SELECTED_TERM = term;
+    setTermUI(term);
+    updateHeaderSub();
+    saveNav({ term });
+    loadDashboard();
+  }
+
+  function selectBoard(board) {
+    SELECTED_BOARD = board;
+    DETAIL_CLASS_ID = '';
+    applyBoardTheme(board);
+    updateHeaderSub();
+    saveNav({ board, detailClassId: '' });
+    document.getElementById('kpiCISCE').classList.toggle('active-cisce', board === 'CISCE');
+    document.getElementById('kpiCBSE').classList.toggle('active-cbse', board === 'CBSE');
+    document.querySelectorAll('#boardFilterSeg button').forEach(b => b.classList.toggle('active', b.dataset.board === board));
+    document.getElementById('classListHeading').textContent = `${board} Classes — Upload Completion`;
+    document.getElementById('classDetailPanel').classList.add('hidden');
+    document.getElementById('classListPanel').classList.remove('hidden');
+    renderClassCards();
+  }
+
+  /* LIVE ADMIN DASHBOARD */
+  function loadDashboard() {
+    apiCall('getAdminDashboard', SELECTED_TERM)
+      .catch(err => {
+        if (String(err.message).includes('Unknown action')) {
+          document.getElementById('backendUpgradeBanner').classList.remove('hidden');
+          return apiCall('getProgressDashboard', SELECTED_TERM).then(p => adaptLegacyProgress(p));
+        }
+        throw err;
+      })
+      .then(data => {
+        DASH = data;
+        renderDashboard();
+        if (CURRENT_TAB === 'teachers') renderTeachersTab();
+        if (DETAIL_CLASS_ID) openClassDetail(DETAIL_CLASS_ID);
+      })
+      .catch(e => toast('Dashboard error: ' + e.message, 5000));
+  }
+
+  function adaptLegacyProgress(p) {
+    const boardSummary = {
+      CISCE: { classes: 0, doneClasses: 0, done: 0, total: 0, students: 0, pct: 0 },
+      CBSE: { classes: 0, doneClasses: 0, done: 0, total: 0, students: 0, pct: 0 },
+    };
+    let totalStudents = 0;
+    const classes = (p.classes || []).map(c => {
+      const ci = (BOOT && BOOT.classes.find(x => x.class_id === c.class_id)) || {};
+      const stuCount = ci.student_count || ((BOOT && BOOT.roster[c.class_id]) || []).length;
+      totalStudents += stuCount;
+      const bs = boardSummary[c.board];
+      if (bs) {
+        bs.classes++; bs.students += stuCount; bs.done += c.done; bs.total += c.total;
+        if (c.pct === 100) bs.doneClasses++;
+      }
+      return {
+        class_id: c.class_id, display_name: c.display_name, board: c.board,
+        graded_only: Boolean(ci.graded_only), student_count: stuCount,
+        pd_subjects: ci.pd_subjects || [], done: c.done, total: c.total, pct: c.pct,
+        items: (c.items || []).map(it => ({
+          key: it.name, name: it.name,
+          type: it.name.startsWith('Attendance, Discipline') ? 'CT' : 'ACADEMIC',
+          evalMode: ci.graded_only ? 'GRADED' : 'MARKS',
+          status: it.status, info: it.info, enteredCount: null, expectedCount: stuCount, assigned: [],
+        })),
+      };
+    });
+    ['CISCE', 'CBSE'].forEach(b => {
+      boardSummary[b].pct = boardSummary[b].total ? Math.round((boardSummary[b].done / boardSummary[b].total) * 100) : 0;
+    });
+    return {
+      term: p.term, deadline: p.deadline, isOverdue: p.isOverdue,
+      totalClasses: classes.length, totalStudents,
+      overallPct: p.overallPct, doneTasks: p.doneTasks, totalTasks: p.totalTasks,
+      boardSummary, classes, teachers: [], unassigned: [], inactiveStudentsCount: 0,
+    };
+  }
+
+  function fmtDeadline(raw) {
+    if (!raw) return '—';
+    const d = new Date(raw);
+    if (!isNaN(d.getTime())) {
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+    return String(raw).split(' GMT')[0];
+  }
+
+  function renderDashboard() {
+    if (!DASH) return;
+    // Sync active board highlight across KPI cards and filter bar
+    document.getElementById('kpiCISCE').classList.toggle('active-cisce', SELECTED_BOARD === 'CISCE');
+    document.getElementById('kpiCBSE').classList.toggle('active-cbse', SELECTED_BOARD === 'CBSE');
+    document.querySelectorAll('#boardFilterSeg button').forEach(b => b.classList.toggle('active', b.dataset.board === SELECTED_BOARD));
+    document.getElementById('classListHeading').textContent = `${SELECTED_BOARD} Classes — Upload Completion`;
+
+    document.getElementById('dashMetaLine').textContent =
+      `Term: ${DASH.term} • Deadline: ${fmtDeadline(DASH.deadline)}${DASH.isOverdue ? ' (OVERDUE!)' : ''} • ${DASH.totalClasses} Classes • ${DASH.totalStudents} Students`;
+    document.getElementById('overallBarWrap').innerHTML = `
+      <div class="row-between">
+        <span><b>${DASH.overallPct}% Complete Overall</b> (${DASH.doneTasks} / ${DASH.totalTasks} uploads submitted)</span>
+        <span class="pill ${DASH.isOverdue && DASH.overallPct < 100 ? 'over' : (DASH.overallPct === 100 ? 'ok' : 'pend')}">${DASH.isOverdue && DASH.overallPct < 100 ? 'OVERDUE' : (DASH.overallPct === 100 ? 'ALL DONE' : 'IN PROGRESS')}</span>
+      </div>
+      <div class="pbar lg"><div class="pfill ${DASH.isOverdue && DASH.overallPct < 100 ? 'overdue' : ''}" style="width:${DASH.overallPct}%"></div></div>`;
+
+    const cisce = DASH.boardSummary.CISCE;
+    const cbse = DASH.boardSummary.CBSE;
+    document.getElementById('kpiCISCEVal').textContent = `${cisce.pct}%`;
+    document.getElementById('kpiCISCEBar').style.width = `${cisce.pct}%`;
+    document.getElementById('kpiCISCESub').textContent = `${cisce.done}/${cisce.total} uploads • ${cisce.doneClasses}/${cisce.classes} classes done • ${cisce.students} students`;
+
+    document.getElementById('kpiCBSEVal').textContent = `${cbse.pct}%`;
+    document.getElementById('kpiCBSEBar').style.width = `${cbse.pct}%`;
+    document.getElementById('kpiCBSESub').textContent = `${cbse.done}/${cbse.total} uploads • ${cbse.doneClasses}/${cbse.classes} classes done • ${cbse.students} students`;
+
+    const pendingTotal = DASH.totalTasks - DASH.doneTasks;
+    document.getElementById('kpiPendingVal').textContent = pendingTotal;
+    document.getElementById('kpiPendingSub').textContent = DASH.isOverdue ? 'Overdue! Tap to remind teachers' : 'Pending uploads before deadline';
+    document.getElementById('kpiStudentsVal').textContent = DASH.totalStudents;
+    document.getElementById('kpiStudentsSub').textContent = `${DASH.totalClasses} classes active • Tap to manage`;
+
+    renderClassCards();
+  }
+
+  function renderClassCards() {
+    if (!DASH) return;
+    const statusFilter = document.getElementById('classStatusFilter').value;
+    const q = document.getElementById('classSearchInp').value.trim().toLowerCase();
+    let list = DASH.classes.filter(c => c.board === SELECTED_BOARD);
+    if (statusFilter === 'PENDING') list = list.filter(c => c.pct < 100);
+    if (statusFilter === 'COMPLETE') list = list.filter(c => c.pct === 100);
+    if (q) list = list.filter(c => c.display_name.toLowerCase().includes(q) || c.class_id.toLowerCase().includes(q));
+
+    const grid = document.getElementById('classCardsGrid');
+    if (!list.length) {
+      grid.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px">No classes match your filter.</div>`;
+      return;
+    }
+    grid.innerHTML = list.map(c => {
+      const clsState = c.pct === 100 ? 'complete' : (DASH.isOverdue ? 'overdue' : 'pending');
+      const fillCls = c.pct === 100 ? '' : (DASH.isOverdue ? 'overdue' : (c.board === 'CBSE' ? 'cbse' : 'cisce'));
+      return `
+        <button class="class-card ${clsState}" onclick="openClassDetail('${c.class_id}')">
+          <div class="row-between">
+            <span class="board-tag ${c.board}">${c.board}</span>
+            <span class="pill ${c.pct===100?'ok':(DASH.isOverdue?'over':'pend')}">${c.pct}%</span>
+          </div>
+          <div class="class-card-title">${escHtml(c.display_name)}</div>
+          <div class="pbar"><div class="pfill ${fillCls}" style="width:${c.pct}%"></div></div>
+          <div class="class-card-meta">
+            <span>${c.done}/${c.total} uploaded</span>
+            <span>${c.student_count} students</span>
+          </div>
+        </button>`;
+    }).join('');
+  }
+
+  function openClassDetail(cid) {
+    if (!DASH) return;
+    const c = DASH.classes.find(x => x.class_id === cid);
+    if (!c) return;
+    DETAIL_CLASS_ID = cid;
+    saveNav({ detailClassId: cid, board: c.board });
+    document.getElementById('classListPanel').classList.add('hidden');
+    document.getElementById('classDetailPanel').classList.remove('hidden');
+    document.getElementById('backBoardLabel').textContent = c.board;
+    document.getElementById('detailClassName').textContent = c.display_name;
+    const tag = document.getElementById('detailBoardTag');
+    tag.textContent = c.board;
+    tag.className = `board-tag ${c.board}`;
+
+    const fillCls = c.pct === 100 ? '' : (DASH.isOverdue ? 'overdue' : (c.board === 'CBSE' ? 'cbse' : 'cisce'));
+    document.getElementById('detailProgressWrap').innerHTML = `
+      <div class="row-between">
+        <span><b>${c.pct}% Complete</b> (${c.done} of ${c.total} subjects/sections uploaded) • ${c.student_count} students • ${c.graded_only ? 'Graded Only (Up to Std 2)' : 'Numeric Marks (Std 3+)'}</span>
+        <span class="pill ${c.pct===100?'ok':(DASH.isOverdue?'over':'pend')}">${c.pct===100?'COMPLETE':(DASH.isOverdue?'OVERDUE':'IN PROGRESS')}</span>
+      </div>
+      <div class="pbar lg"><div class="pfill ${fillCls}" style="width:${c.pct}%"></div></div>`;
+
+    document.getElementById('detailSubjectsGrid').innerHTML = c.items.map(it => {
+      const pillCls = it.status === 'SUBMITTED' ? 'ok' : (it.status === 'OVERDUE' ? 'over' : 'pend');
+      const modeBadge = it.type === 'CT'
+        ? `<span class="pill info">CLASS TEACHER PANEL</span>`
+        : `<span class="pill info">${it.evalMode === 'GRADED' ? 'GRADED ONLY' : 'MARKS /100'}</span>`;
+      const covLine = (it.enteredCount !== null && it.enteredCount !== undefined)
+        ? `<div style="font-size:11px;color:var(--muted)">Entries: <b>${it.enteredCount} / ${it.expectedCount}</b> students</div>` : '';
+      const whoLine = (it.info && it.info.by)
+        ? `<div style="font-size:11px;color:var(--ok)">Uploaded by: <b>${escHtml(it.info.by)}</b>${it.info.at ? ' • ' + String(it.info.at).slice(0,16).replace('T',' ') : ''}</div>`
+        : (it.assigned && it.assigned.length
+          ? `<div style="font-size:11px;color:var(--muted)">Assigned: ${it.assigned.map(a => escHtml(a.name)).join(', ')}</div>`
+          : `<div style="font-size:11px;color:var(--amber)">Not yet assigned to a teacher profile</div>`);
+      return `
+        <div class="sub-card ${it.status}">
+          <div class="row-between">
+            <b style="font-size:13px">${escHtml(it.name)}</b>
+            <span class="pill ${pillCls}">${it.status}</span>
+          </div>
+          <div>${modeBadge}</div>
+          ${covLine}
+          ${whoLine}
+        </div>`;
+    }).join('');
+
+    document.getElementById('detailPDWrap').innerHTML = (c.pd_subjects && c.pd_subjects.length)
+      ? c.pd_subjects.map(p => `<span class="pill info">${escHtml(p)} (Graded)</span>`).join('')
+      : `<span style="font-size:12px;color:var(--muted)">No separate PD subjects configured for this class.</span>`;
+  }
+
+  function closeClassDetail() {
+    DETAIL_CLASS_ID = '';
+    saveNav({ detailClassId: '' });
+    document.getElementById('classDetailPanel').classList.add('hidden');
+    document.getElementById('classListPanel').classList.remove('hidden');
+  }
+
+  function jumpToStudentsForDetail() {
+    const c = BOOT && BOOT.classes.find(x => x.class_id === DETAIL_CLASS_ID);
+    if (!c) return;
+    document.getElementById('stuBoardSel').value = c.board;
+    populateClassSelect('stuClassSel', c.board, c.class_id);
+    showTab('students');
+  }
+  function jumpToSubjectsForDetail() {
+    const c = BOOT && BOOT.classes.find(x => x.class_id === DETAIL_CLASS_ID);
+    if (!c) return;
+    document.getElementById('subBoardSel').value = c.board;
+    populateClassSelect('subClassSel', c.board, c.class_id);
+    showTab('subjects');
+  }
+  function jumpToCompileForDetail() {
+    const c = BOOT && BOOT.classes.find(x => x.class_id === DETAIL_CLASS_ID);
+    if (!c) return;
+    document.getElementById('cmpBoardSel').value = c.board;
+    populateClassSelect('cmpClassSel', c.board, c.class_id);
+    showTab('compile');
+    loadCompiled();
+  }
+  function quickExportDetail(fmt) {
+    if (!DETAIL_CLASS_ID) return;
+    exportOne(DETAIL_CLASS_ID, SELECTED_TERM, fmt, null);
+  }
+
+  /* TEACHERS & OVERDUE ALERTS */
+  function renderTeachersTab() {
+    if (!DASH) return;
+    const list = DASH.teachers || [];
+    const tbody = document.getElementById('teachersTbody');
+    document.getElementById('teacherSummaryLine').textContent =
+      `${list.length} registered teacher(s) • ${(DASH.unassigned || []).length} unassigned item(s)`;
+
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="padding:14px;color:var(--muted)">No teacher profiles loaded yet. (Deploy updated <code>Code.gs</code> + <code>ApiBridge.gs</code> to enable teacher-wise progress.)</td></tr>`;
+    } else {
+      tbody.innerHTML = list.map(t => {
+        const ctLabel = (t.classTeacherOf && t.classTeacherOf !== 'NA') ? getClassName(t.classTeacherOf) : '—';
+        const pendHtml = t.pending.length
+          ? t.pending.map(p => `<span class="pill ${p.status==='OVERDUE'?'over':'pend'}">${escHtml(p.className)}: ${escHtml(p.name.slice(0,20))}</span>`).join(' ')
+          : `<span class="pill ok">ALL SUBMITTED</span>`;
+        const msg = buildTeacherReminder(t);
+        return `<tr>
+          <td class="left"><b>${escHtml(t.name)}</b><br/><small style="color:var(--muted)">${escHtml(t.email)}</small></td>
+          <td><span class="pill info">${escHtml(t.role)}</span></td>
+          <td>${escHtml(ctLabel)}</td>
+          <td style="min-width:120px">${t.pct}% (${t.done}/${t.total})<div class="pbar"><div class="pfill ${DASH.isOverdue && t.pct<100?'overdue':''}" style="width:${t.pct}%"></div></div></td>
+          <td class="left">${pendHtml}</td>
+          <td>${t.pending.length ? `<button class="btn sm amber" onclick="copyText('${escAttr(msg)}')">Copy Reminder</button>` : '✓'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    const uWrap = document.getElementById('unassignedWrap');
+    const un = DASH.unassigned || [];
+    if (!un.length) {
+      uWrap.innerHTML = `<span class="pill ok">All subjects & class teacher slots are assigned or submitted!</span>`;
+    } else {
+      uWrap.innerHTML = un.slice(0, 80).map(u =>
+        `<span class="pill over">${escHtml(u.className)} — ${escHtml(u.item)}</span>`
+      ).join(' ') + (un.length > 80 ? ` <span class="pill info">+${un.length-80} more</span>` : '');
+    }
+  }
+
+  function buildTeacherReminder(t) {
+    const items = (t.pending || []).map(p => `${p.className} (${p.name})`).join(', ');
+    return `ST. VINCENT'S ACADEMY — Reminder for ${t.name}: Please complete pending ${DASH.term} uploads (${items}) before ${DASH.deadline}.`;
+  }
+  function copyAllOverdueReminder() {
+    if (!DASH) return;
+    const pendTeachers = (DASH.teachers || []).filter(t => t.pending && t.pending.length);
+    if (!pendTeachers.length) return toast('No overdue/pending teachers found!');
+    const text = pendTeachers.map(t => buildTeacherReminder(t)).join('\n\n');
+    copyText(text);
+  }
+  function copyText(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => toast('Reminder copied to clipboard!'));
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      toast('Reminder copied to clipboard!');
+    }
+  }
+
+  function saveNotice() {
+    const txt = document.getElementById('noticeInput').value.trim();
+    apiCall('setSetting', 'admin_notice', txt).then(() => toast('Broadcast notice saved!')).catch(e => toast('Error: ' + e.message));
+  }
+  function clearNotice() {
+    document.getElementById('noticeInput').value = '';
+    saveNotice();
+  }
+
+  /* STUDENT MANAGEMENT */
+  function getClassName(cid) {
+    const c = BOOT && BOOT.classes.find(x => x.class_id === cid);
+    return c ? c.display_name : cid;
+  }
+
+  function renderStudentsTable() {
+    if (!BOOT) return;
+    const cid = document.getElementById('stuClassSel').value;
+    const q = document.getElementById('stuSearchInp').value.trim().toLowerCase();
+    const list = (BOOT.roster[cid] || []).filter(s =>
+      !q || String(s.n).toLowerCase().includes(q) || String(s.a).toLowerCase().includes(q) || String(s.r).includes(q)
+    );
+    document.getElementById('stuCountLabel').textContent = `${getClassName(cid)} — Showing ${list.length} student(s)`;
+    const tbody = document.getElementById('studentsTbody');
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="padding:14px;color:var(--muted)">No students found. Click <b>+ Add Student</b> to add one.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = list.map(s => `
+      <tr>
+        <td><b>${s.r}</b></td>
+        <td><code>${escHtml(s.a)}</code></td>
+        <td class="left"><b>${escHtml(s.n)}</b></td>
+        <td>${escHtml(s.g || 'Boy')}</td>
+        <td>${escHtml(getClassName(cid))}</td>
+        <td style="white-space:nowrap">
+          <button class="btn sm ghost" onclick='openStudentModal(${JSON.stringify({classId:cid, r:s.r, a:s.a, n:s.n, g:s.g||"Boy"}).replace(/'/g,"&#39;")})'>✏️ Edit</button>
+          <button class="btn sm red" onclick="removeStudent('${cid}','${escAttr(s.a)}','${escAttr(s.n)}')">🗑</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  function openStudentModal(stu) {
+    EDIT_STUDENT_CTX = stu;
+    const curCid = stu ? stu.classId : document.getElementById('stuClassSel').value;
+    document.getElementById('stuModalTitle').textContent = stu ? `Edit Student — ${stu.n}` : 'Add New Student';
+    document.getElementById('mStuClass').value = curCid;
+    document.getElementById('mStuName').value = stu ? stu.n : '';
+    document.getElementById('mStuAdm').value = stu ? stu.a : '';
+    const curList = (BOOT && BOOT.roster[curCid]) || [];
+    const nextRoll = curList.length ? Math.max(...curList.map(x => Number(x.r || 0))) + 1 : 1;
+    document.getElementById('mStuRoll').value = stu ? stu.r : nextRoll;
+    document.getElementById('mStuGender').value = stu ? (stu.g || 'Boy') : 'Boy';
+    document.getElementById('studentModalBg').classList.remove('hidden');
+  }
+
+  function submitStudentModal() {
+    const payload = {
+      classId: document.getElementById('mStuClass').value,
+      oldClassId: EDIT_STUDENT_CTX ? EDIT_STUDENT_CTX.classId : document.getElementById('mStuClass').value,
+      oldAdmissionNo: EDIT_STUDENT_CTX ? EDIT_STUDENT_CTX.a : document.getElementById('mStuAdm').value.trim(),
+      studentName: document.getElementById('mStuName').value.trim(),
+      admissionNo: document.getElementById('mStuAdm').value.trim(),
+      rollNo: document.getElementById('mStuRoll').value.trim(),
+      gender: document.getElementById('mStuGender').value,
+      updatedBy: ADMIN ? ADMIN.email : 'admin',
+    };
+    if (!payload.studentName || !payload.admissionNo) return toast('Student Name and Registration Number are required.');
+    toast('Saving student...');
+    apiCall('saveStudent', payload).then(res => {
+      if (res && res.error) return toast(res.error, 4500);
+      BOOT.roster[payload.classId] = res.roster || BOOT.roster[payload.classId];
+      if (payload.oldClassId !== payload.classId && BOOT.roster[payload.oldClassId]) {
+        BOOT.roster[payload.oldClassId] = BOOT.roster[payload.oldClassId].filter(s => s.a.toLowerCase() !== payload.oldAdmissionNo.toLowerCase());
+      }
+      // Refresh student_count
+      BOOT.classes.forEach(c => c.student_count = (BOOT.roster[c.class_id] || []).length);
+      const targetCls = BOOT.classes.find(c => c.class_id === payload.classId);
+      if (targetCls) {
+        document.getElementById('stuBoardSel').value = targetCls.board;
+        populateClassSelect('stuClassSel', targetCls.board, payload.classId);
+      }
+      closeModal('studentModalBg');
+      renderStudentsTable();
+      toast('Student saved & synced to roster!');
+    }).catch(e => toast('Save failed (deploy updated Code.gs?): ' + e.message, 5500));
+  }
+
+  function removeStudent(cid, adm, name) {
+    if (!confirm(`Remove "${name}" (${adm}) from ${getClassName(cid)}?`)) return;
+    apiCall('deleteStudent', cid, adm, ADMIN ? ADMIN.email : 'admin').then(res => {
+      if (res && res.error) return toast(res.error);
+      BOOT.roster[cid] = res.roster || BOOT.roster[cid].filter(s => s.a !== adm);
+      BOOT.classes.forEach(c => c.student_count = (BOOT.roster[c.class_id] || []).length);
+      renderStudentsTable();
+      toast('Student removed (can be restored below).');
+    }).catch(e => toast('Delete error: ' + e.message, 5000));
+  }
+
+  function loadInactiveStudents() {
+    apiCall('getInactiveStudents').then(list => {
+      const w = document.getElementById('inactiveStudentsWrap');
+      if (!list || !list.length) {
+        w.innerHTML = `<span class="pill ok">No removed students.</span>`;
+        return;
+      }
+      w.innerHTML = list.map(s => `
+        <div class="row-between" style="border:1px solid var(--border);border-radius:8px;padding:7px 10px;margin-bottom:6px">
+          <span><b>${escHtml(s.studentName)}</b> (${escHtml(s.admissionNo)}) — ${escHtml(getClassName(s.classId))}</span>
+          <button class="btn sm green" onclick="restoreStudent('${escAttr(s.classId)}','${escAttr(s.admissionNo)}')">Restore</button>
+        </div>`).join('');
+    }).catch(e => toast('Load error: ' + e.message, 4500));
+  }
+
+  function restoreStudent(cid, adm) {
+    apiCall('restoreStudent', cid, adm, ADMIN ? ADMIN.email : 'admin').then(res => {
+      BOOT.roster[cid] = res.roster;
+      BOOT.classes.forEach(c => c.student_count = (BOOT.roster[c.class_id] || []).length);
+      renderStudentsTable();
+      loadInactiveStudents();
+      toast('Student restored!');
+    }).catch(e => toast('Restore error: ' + e.message));
+  }
+
+  /* SUBJECT MANAGEMENT (SCHOLASTIC & NON-SCHOLASTIC, GRADED vs MARKS) */
+  function loadSubjectsAdmin() {
+    const cid = document.getElementById('subClassSel').value;
+    const ci = BOOT && BOOT.classes.find(x => x.class_id === cid);
+    if (!ci) return;
+    document.getElementById('subClassNote').textContent = ci.graded_only
+      ? `${ci.display_name} — Up to Std 2 (Default: Graded Only)`
+      : `${ci.display_name} — Std 3+ (Configure each subject individually as Marks /100 or Graded Only)`;
+
+    apiCall('getClassSubjectsAdmin', cid)
+      .catch(() => {
+        // Graceful fallback to BOOT data if older backend is live
+        const fallback = [];
+        ci.subjects.forEach(s => fallback.push({ classId: cid, type: 'ACADEMIC', name: s, active: true, evalMode: ci.graded_only ? 'GRADED' : 'MARKS' }));
+        ci.pd_subjects.forEach(p => fallback.push({ classId: cid, type: 'PD', name: p, active: true, evalMode: 'GRADED' }));
+        return fallback;
+      })
+      .then(list => renderSubjectsAdmin(cid, list || []));
+  }
+
+  function renderSubjectsAdmin(cid, list) {
+    const acad = list.filter(x => x.type !== 'PD');
+    const pd = list.filter(x => x.type === 'PD');
+    const renderRows = (rows) => rows.length ? rows.map(s => `
+      <tr>
+        <td class="left"><b>${escHtml(s.name)}</b></td>
+        <td><span class="pill ${s.evalMode==='GRADED'?'pend':'info'}">${s.evalMode==='GRADED'?'GRADED ONLY (A+..E)':'NUMERIC MARKS (/100)'}</span></td>
+        <td><span class="pill ${s.active?'ok':'over'}">${s.active?'ACTIVE':'REMOVED'}</span></td>
+        <td style="white-space:nowrap">
+          ${s.active ? `
+            <button class="btn sm ghost" onclick='openSubjectModal(${JSON.stringify(s).replace(/'/g,"&#39;")})'>✏️ Edit</button>
+            <button class="btn sm amber" onclick="toggleSubjectMode('${cid}','${s.type}','${escAttr(s.name)}','${s.evalMode==='GRADED'?'MARKS':'GRADED'}')">Switch to ${s.evalMode==='GRADED'?'Marks':'Graded'}</button>
+            <button class="btn sm red" onclick="removeSub('${cid}','${s.type}','${escAttr(s.name)}')">Remove</button>
+          ` : `
+            <button class="btn sm green" onclick="restoreSub('${cid}','${s.type}','${escAttr(s.name)}')">Restore</button>
+          `}
+        </td>
+      </tr>`).join('') : `<tr><td colspan="4" style="color:var(--muted);padding:10px">No subjects configured.</td></tr>`;
+
+    document.getElementById('acadSubTbody').innerHTML = renderRows(acad);
+    document.getElementById('pdSubTbody').innerHTML = renderRows(pd);
+  }
+
+  function onSubTypeChangeModal() {
+    const t = document.getElementById('mSubType').value;
+    if (t === 'PD') document.getElementById('mSubEval').value = 'GRADED';
+  }
+
+  function openSubjectModal(sub) {
+    EDIT_SUBJECT_CTX = sub;
+    const cid = document.getElementById('subClassSel').value;
+    const ci = BOOT && BOOT.classes.find(x => x.class_id === cid);
+    document.getElementById('subModalTitle').textContent = sub ? `Edit Subject — ${sub.name}` : `Add Subject to ${ci ? ci.display_name : cid}`;
+    document.getElementById('mSubName').value = sub ? sub.name : '';
+    document.getElementById('mSubType').value = sub ? sub.type : 'ACADEMIC';
+    document.getElementById('mSubEval').value = sub ? sub.evalMode : (ci && ci.graded_only ? 'GRADED' : 'MARKS');
+    document.getElementById('subjectModalBg').classList.remove('hidden');
+  }
+
+  function submitSubjectModal() {
+    const cid = document.getElementById('subClassSel').value;
+    const name = document.getElementById('mSubName').value.trim();
+    const type = document.getElementById('mSubType').value;
+    const evalMode = document.getElementById('mSubEval').value;
+    if (!name) return toast('Enter a subject name.');
+    toast('Saving subject...');
+    const req = EDIT_SUBJECT_CTX
+      ? apiCall('updateSubject', cid, EDIT_SUBJECT_CTX.type, EDIT_SUBJECT_CTX.name, type, name, evalMode)
+      : apiCall('addSubject', cid, type, name, evalMode);
+    req.then(res => {
+      if (res && res.error) return toast(res.error);
+      syncClassSubjectsLocal(cid, res.subjects);
+      closeModal('subjectModalBg');
+      if (res.adminSubjects) renderSubjectsAdmin(cid, res.adminSubjects);
+      else loadSubjectsAdmin();
+      toast('Subject saved!');
+    }).catch(e => toast('Subject error: ' + e.message, 5000));
+  }
+
+  function toggleSubjectMode(cid, type, name, nextMode) {
+    apiCall('updateSubject', cid, type, name, type, name, nextMode).then(res => {
+      syncClassSubjectsLocal(cid, res.subjects);
+      if (res.adminSubjects) renderSubjectsAdmin(cid, res.adminSubjects);
+      else loadSubjectsAdmin();
+      toast(`${name} switched to ${nextMode}!`);
+    }).catch(e => toast('Error (deploy updated Code.gs?): ' + e.message, 5000));
+  }
+
+  function removeSub(cid, type, name) {
+    if (!confirm(`Remove "${name}" from ${getClassName(cid)}?`)) return;
+    apiCall('removeSubject', cid, type, name).then(res => {
+      syncClassSubjectsLocal(cid, res.subjects);
+      if (res.adminSubjects) renderSubjectsAdmin(cid, res.adminSubjects);
+      else loadSubjectsAdmin();
+      toast('Subject removed.');
+    }).catch(e => toast('Error: ' + e.message));
+  }
+
+  function restoreSub(cid, type, name) {
+    apiCall('restoreSubject', cid, type, name).then(res => {
+      syncClassSubjectsLocal(cid, res.subjects);
+      if (res.adminSubjects) renderSubjectsAdmin(cid, res.adminSubjects);
+      else loadSubjectsAdmin();
+      toast('Subject restored!');
+    }).catch(e => toast('Error: ' + e.message));
+  }
+
+  function syncClassSubjectsLocal(cid, subObj) {
+    if (!BOOT || !subObj) return;
+    const c = BOOT.classes.find(x => x.class_id === cid);
+    if (c) { c.subjects = subObj.academic; c.pd_subjects = subObj.pd; c.subject_eval_modes = subObj.evalMode || {}; }
+  }
+
+  /* MASTER MARKSHEET & PDF/DOCX EXPORTS */
+  function loadCompiled() {
+    const cid = document.getElementById('cmpClassSel').value;
+    const mode = document.getElementById('cmpModeSel').value;
+    document.getElementById('compileWrap').innerHTML = 'Compiling master marksheet...';
+    apiCall('compileClassMaster', cid, mode).then(res => {
+      LAST_COMPILED = res;
+      renderCompiledTable();
+    }).catch(e => {
+      document.getElementById('compileWrap').innerHTML = `<div style="color:var(--danger)">Compile error: ${escHtml(e.message)}</div>`;
+    });
+  }
+
+  function renderCompiledTable() {
+    if (!LAST_COMPILED) return;
+    const res = LAST_COMPILED;
+    const q = document.getElementById('cmpSearchInp').value.trim().toLowerCase();
+    const isGraded = res.classInfo.graded_only;
+    const students = res.students.filter(s => !q || s.studentName.toLowerCase().includes(q) || String(s.admissionNo).toLowerCase().includes(q) || String(s.rollNo).includes(q));
+    document.getElementById('compileSummary').textContent =
+      `${res.classInfo.display_name} (${res.classInfo.board}) • ${res.termMode} • ${students.length} students • ${isGraded ? 'Graded Only' : 'Numeric Marks + Attendance & Discipline in %'}`;
+
+    let html = `<table><thead><tr><th>Roll</th><th class="left">Name</th><th>Att</th>`;
+    res.subjects.forEach(s => html += `<th>${escHtml(s)}${isGraded ? '' : `<br/><small>Hi:${res.classHighest[s]||0}</small>`}</th>`);
+    if (!isGraded) html += `<th>Disc</th><th>Total</th><th>%</th><th>Grd</th>`;
+    html += `<th>Preview</th><th>PDF</th><th>DOCX</th></tr></thead><tbody>`;
+
+    students.forEach(st => {
+      html += `<tr><td>${st.rollNo}</td><td class="left"><b>${escHtml(st.studentName)}</b></td><td class="${st.attendanceText==='-'?'missing':''}">${escHtml(st.attendanceText)}</td>`;
+      st.subjects.forEach(sr => {
+        const subGraded = isGraded || sr.evalMode === 'GRADED';
+        const val = subGraded ? (sr.grade || '-') : (sr.score !== '' ? `${sr.score} (${sr.grade||'-'})` : '-');
+        const miss = val === '-';
+        html += `<td class="${miss?'missing':''}">${escHtml(val)}</td>`;
+      });
+      if (!isGraded) {
+        html += `<td>${st.disciplineMarks!==''?st.disciplineMarks:'-'}</td><td><b>${st.grandTotal!==''?st.grandTotal:'-'}</b></td><td>${st.percentage!==''?st.percentage+'%':'-'}</td><td>${st.overallGrade||'-'}</td>`;
+      }
+      html += `
+        <td><button class="btn sm ghost" onclick="previewStudent('${escAttr(st.admissionNo)}')">👁</button></td>
+        <td><button class="btn sm" onclick="exportOne('${res.classInfo.class_id}','${res.termMode}','PDF','${escAttr(st.admissionNo)}')">PDF</button></td>
+        <td><button class="btn sm amber" onclick="exportOne('${res.classInfo.class_id}','${res.termMode}','DOCX','${escAttr(st.admissionNo)}')">DOCX</button></td>
+      </tr>`;
+    });
+    html += `</tbody></table>`;
+    document.getElementById('compileWrap').innerHTML = html;
+  }
+
+  function previewStudent(admNo) {
+    if (!LAST_COMPILED) return;
+    const st = LAST_COMPILED.students.find(s => s.admissionNo === admNo);
+    if (!st) return;
+    const isGraded = LAST_COMPILED.classInfo.graded_only;
+    const rows = st.subjects.map(sr => (isGraded || sr.evalMode === 'GRADED')
+      ? `<tr><td class="left">${escHtml(sr.subject)}</td><td><b>${sr.grade||'-'}</b></td></tr>`
+      : `<tr><td class="left">${escHtml(sr.subject)}</td><td>100</td><td>${sr.score!==''?sr.score:'-'}</td><td>${sr.classHighest||0}</td><td><b>${sr.grade||'-'}</b></td></tr>`
+    ).join('');
+    let chart = '';
+    if (!isGraded && st.subjects.length) {
+      const cfg = {
+        type: 'bar',
+        data: {
+          labels: st.subjects.map(s => s.subject.slice(0, 10)),
+          datasets: [
+            { label: 'Student', data: st.subjects.map(s => s.score === '' ? 0 : Number(s.score)), backgroundColor: '#1e3a8a' },
+            { label: 'Class Highest', data: st.subjects.map(s => Number(s.classHighest || 0)), backgroundColor: '#93c5fd' },
+          ],
+        },
+        options: { scales: { y: { beginAtZero: true, max: 100 } } },
+      };
+      chart = `<img src="https://quickchart.io/chart?w=600&h=230&c=${encodeURIComponent(JSON.stringify(cfg))}" style="max-width:100%;margin-top:10px;border:1px solid var(--border);border-radius:8px" />`;
+    }
+    document.getElementById('previewModalBody').innerHTML = `
+      <div style="border:2px solid var(--primary);border-radius:10px;padding:12px">
+        <div style="text-align:center;font-weight:800;font-size:15px">${escHtml(LAST_COMPILED.schoolName)} — ${escHtml(LAST_COMPILED.classInfo.display_name)}</div>
+        <div style="text-align:center;font-size:11.5px;color:var(--muted);margin-bottom:8px">${escHtml(LAST_COMPILED.classInfo.board)} • ${escHtml(LAST_COMPILED.academicYear)} • ${escHtml(LAST_COMPILED.termMode)}</div>
+        <div class="grid" style="font-size:12px;margin-bottom:8px">
+          <div><b>Name:</b> ${escHtml(st.studentName)}</div>
+          <div><b>Adm No:</b> ${escHtml(st.admissionNo)}</div>
+          <div><b>Roll:</b> ${st.rollNo}</div>
+          <div><b>Attendance:</b> ${escHtml(st.attendanceText)}</div>
+          ${isGraded ? '' : `<div><b>Percentage:</b> ${st.percentage!==''?st.percentage+'%':'-'} (${st.overallGrade||'-'})</div>`}
+        </div>
+        <table><thead><tr><th class="left">Subject</th>${isGraded?'<th>Grade</th>':'<th>Max</th><th>Score</th><th>Highest</th><th>Grade</th>'}</tr></thead><tbody>${rows}</tbody></table>
+        ${chart}
+      </div>`;
+    document.getElementById('previewModalBg').classList.remove('hidden');
+  }
+
+  function doExport(fmt) {
+    const cid = document.getElementById('cmpClassSel').value;
+    const mode = document.getElementById('cmpModeSel').value;
+    exportOne(cid, mode, fmt, null);
+  }
+
+  function exportOne(cid, mode, fmt, admNo) {
+    toast(`Generating ${fmt} for ${getClassName(cid)}...`);
+    apiCall('exportReportCards', cid, mode, fmt, admNo || null).then(res => {
+      EXPORT_HISTORY.unshift({ name: res.name, url: res.url, at: new Date().toLocaleString() });
+      EXPORT_HISTORY = EXPORT_HISTORY.slice(0, 25);
+      localStorage.setItem('sva_admin_exports', JSON.stringify(EXPORT_HISTORY));
+      renderExportHistory();
+      toast(`${res.name} ready! Opening...`, 4000);
+      window.open(res.url, '_blank');
+    }).catch(e => toast('Export error: ' + e.message, 5000));
+  }
+
+  async function startBatchExport() {
+    if (!BOOT) return;
+    const board = document.getElementById('cmpBoardSel').value;
+    const mode = document.getElementById('cmpModeSel').value;
+    const fmt = document.getElementById('batchFmt').value;
+    const list = BOOT.classes.filter(c => c.board === board);
+    const btn = document.getElementById('batchExportBtn');
+    const prog = document.getElementById('batchProgressWrap');
+    btn.disabled = true;
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i];
+      const pct = Math.round(((i) / list.length) * 100);
+      prog.innerHTML = `<div style="font-size:12px"><b>Exporting ${i+1}/${list.length}:</b> ${escHtml(c.display_name)} (${fmt})...</div><div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>`;
+      try {
+        const res = await apiCall('exportReportCards', c.class_id, mode, fmt, null);
+        EXPORT_HISTORY.unshift({ name: res.name, url: res.url, at: new Date().toLocaleString() });
+        EXPORT_HISTORY = EXPORT_HISTORY.slice(0, 40);
+        localStorage.setItem('sva_admin_exports', JSON.stringify(EXPORT_HISTORY));
+        renderExportHistory();
+      } catch (e) {
+        toast(`Skipped ${c.display_name}: ${e.message}`);
+      }
+    }
+    btn.disabled = false;
+    prog.innerHTML = `<div class="pill ok">Batch export complete (${list.length} ${board} classes)!</div>`;
+    toast(`Finished exporting ${board} ${fmt}s!`);
+  }
+
+  function renderExportHistory() {
+    const w = document.getElementById('exportHistoryWrap');
+    if (!w) return;
+    if (!EXPORT_HISTORY.length) {
+      w.innerHTML = `<span style="color:var(--muted)">No exports generated in this browser yet.</span>`;
+      return;
+    }
+    w.innerHTML = EXPORT_HISTORY.slice(0, 12).map(x => `
+      <div class="row-between" style="border-bottom:1px solid var(--border);padding:5px 0">
+        <span><b>${escHtml(x.name)}</b> <small style="color:var(--muted)">• ${escHtml(x.at)}</small></span>
+        <a class="btn sm ghost" style="text-decoration:none" href="${escAttr(x.url)}" target="_blank">Open</a>
+      </div>`).join('');
+  }
+
+  /* DEADLINES & SETTINGS */
+  function renderSettings() {
+    if (!DASH) return;
+    const raw = DASH.deadline || '';
+    const d = new Date(raw);
+    document.getElementById('deadlineInput').value = !isNaN(d.getTime())
+      ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+      : String(raw).slice(0, 10);
+    document.getElementById('deadlineStatusNote').textContent = DASH.isOverdue
+      ? `⚠️ Current deadline (${fmtDeadline(DASH.deadline)}) has passed. Incomplete classes are marked OVERDUE.`
+      : `✅ Active deadline: ${fmtDeadline(DASH.deadline)}. Incomplete classes are marked PENDING.`;
+  }
+
+  function updateDeadline() {
+    const d = document.getElementById('deadlineInput').value;
+    if (!d) return toast('Pick a deadline date.');
+    apiCall('setSetting', 'deadline', d).then(() => {
+      toast('Deadline updated!');
+      loadDashboard();
+    }).catch(e => toast('Error: ' + e.message));
+  }
+
+  window.onload = init;
+</script>
+</body>
+</html>
