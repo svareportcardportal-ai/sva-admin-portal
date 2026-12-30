@@ -285,6 +285,14 @@
     [data-theme="dark"][data-board="CBSE"] th { background: #000000; color: #a3c95c; }
     td.left, th.left { text-align: left; }
     td.missing { background: var(--over-bg); color: var(--danger); font-weight: 700; }
+    #compileWrap table td.left:nth-child(2), #compileWrap table th.left:nth-child(2) {
+      position: sticky; left: 0; z-index: 2; background: var(--surface); min-width: 130px;
+      box-shadow: 2px 0 0 var(--border);
+    }
+    #compileWrap table th.left:nth-child(2) { z-index: 3; background: #1e293b; }
+    [data-theme="dark"] #compileWrap table th.left:nth-child(2) { background: #000000; }
+    [data-board="CBSE"] #compileWrap table th.left:nth-child(2) { background: #2d4416; }
+    [data-theme="dark"][data-board="CBSE"] #compileWrap table th.left:nth-child(2) { background: #000000; }
 
     /* MODAL */
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -731,6 +739,16 @@
             <div>
               <label>Filter Student</label>
               <input type="text" id="cmpSearchInp" placeholder="Search student..." oninput="renderCompiledTable()" />
+            </div>
+          </div>
+          <div id="mmrControlBar" class="hidden" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt)">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px">
+              <span>MMR to Class Teacher: <b id="mmrPubBadge">—</b></span>
+              <span>Teacher Editing: <b id="mmrLockBadge">—</b></span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn sm gold" id="btnTogglePubMMR" onclick="toggleMMRPublish_()">📢 Publish to CT</button>
+              <button class="btn sm amber" id="btnToggleLockMMR" onclick="toggleMMRLock_()">🔒 Lock Editing</button>
             </div>
           </div>
           <div id="compileSummary" style="margin-top:8px;font-size:12px;color:var(--muted)"></div>
@@ -1937,6 +1955,43 @@
     if (c) { c.subjects = subObj.academic; c.pd_subjects = subObj.pd; c.subject_eval_modes = subObj.evalMode || {}; }
   }
 
+  function renderMMRControlBar_(st) {
+    const bar = document.getElementById('mmrControlBar');
+    if (!bar) return;
+    if (!st) { bar.classList.add('hidden'); return; }
+    bar.classList.remove('hidden');
+    const pub = document.getElementById('mmrPubBadge');
+    const lck = document.getElementById('mmrLockBadge');
+    const btnPub = document.getElementById('btnTogglePubMMR');
+    const btnLck = document.getElementById('btnToggleLockMMR');
+    if (pub) pub.innerHTML = st.published ? `<span class="pill ok">PUBLISHED</span>` : `<span class="pill pend">HIDDEN</span>`;
+    if (lck) lck.innerHTML = st.locked ? `<span class="pill over">LOCKED</span>` : `<span class="pill ok">OPEN</span>`;
+    if (btnPub) btnPub.textContent = st.published ? 'Hide MMR from CT' : '📢 Publish MMR to CT';
+    if (btnLck) btnLck.textContent = st.locked ? '🔓 Unlock Editing' : '🔒 Lock Editing';
+  }
+  function toggleMMRPublish_() {
+    if (!LAST_COMPILED) return;
+    const cur = LAST_COMPILED.mmrState || { published: false, locked: false };
+    const nextPub = !cur.published;
+    toast(nextPub ? 'Publishing MMR to Class Teacher...' : 'Hiding MMR from Class Teacher...');
+    apiCall('setMMRPublishState', LAST_COMPILED.classInfo.class_id, LAST_COMPILED.termMode, nextPub, null).then(st => {
+      LAST_COMPILED.mmrState = st;
+      renderMMRControlBar_(st);
+      toast(st.published ? 'Published! Class Teacher can now View MMR.' : 'MMR hidden from Class Teacher.');
+    }).catch(e => toast('Error: ' + e.message, 4500));
+  }
+  function toggleMMRLock_() {
+    if (!LAST_COMPILED) return;
+    const cur = LAST_COMPILED.mmrState || { published: false, locked: false };
+    const nextLock = !cur.locked;
+    toast(nextLock ? 'Locking teacher editing...' : 'Unlocking teacher editing...');
+    apiCall('setMMRPublishState', LAST_COMPILED.classInfo.class_id, LAST_COMPILED.termMode, null, nextLock).then(st => {
+      LAST_COMPILED.mmrState = st;
+      renderMMRControlBar_(st);
+      toast(st.locked ? 'Editing locked for teachers!' : 'Editing unlocked for teachers!');
+    }).catch(e => toast('Error: ' + e.message, 4500));
+  }
+
   /* MASTER MARKSHEET & PDF/DOCX EXPORTS */
   function loadCompiled() {
     const cid = document.getElementById('cmpClassSel').value;
@@ -1944,6 +1999,7 @@
     document.getElementById('compileWrap').innerHTML = 'Compiling master marksheet...';
     apiCall('compileClassMaster', cid, mode).then(res => {
       LAST_COMPILED = res;
+      renderMMRControlBar_(res.mmrState || { published: false, locked: false });
       renderCompiledTable();
     }).catch(e => {
       document.getElementById('compileWrap').innerHTML = `<div style="color:var(--danger)">Compile error: ${escHtml(e.message)}</div>`;
