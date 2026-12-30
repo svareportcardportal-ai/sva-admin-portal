@@ -327,7 +327,7 @@
     </div>
 
     <img class="hero-crest js-crest-big" src="assets/SVA_Logo_Transparent.gif" alt="St. Vincent's Academy Crest" />
-    <h1 class="hero-school" id="welcomeSchoolName">ST. VINCENT’S ACADEMY</h1>
+    <h1 class="hero-school" id="welcomeSchoolName">ST. VINCENT’S ACADEMY - ADMIN</h1>
     <div class="gold-pill">ADMIN PORTAL</div>
     <div class="motto">DREAM TO ACHIEVE</div>
 
@@ -1067,10 +1067,8 @@
       }
       apiCall('getBootstrapData').then(data => {
         BOOT = data;
-        if (data.school_name) {
-          document.getElementById('welcomeSchoolName').textContent = data.school_name;
-          document.getElementById('hdrSchoolName').textContent = data.school_name;
-        }
+        document.getElementById('welcomeSchoolName').textContent = "ST. VINCENT'S ACADEMY - ADMIN";
+        document.getElementById('hdrSchoolName').textContent = "ST. VINCENT'S ACADEMY";
         document.querySelectorAll('.js-session').forEach(el => el.textContent = data.academic_year);
         document.getElementById('deadlineInput').value = data.deadline || '';
         if (data.admin_notice) document.getElementById('noticeInput').value = data.admin_notice;
@@ -1082,10 +1080,8 @@
       }).catch(() => goScreen('login'));
     } else {
       apiCall('getPublicInfo').then(data => {
-        if (data.school_name) {
-          document.getElementById('welcomeSchoolName').textContent = data.school_name;
-          document.getElementById('hdrSchoolName').textContent = data.school_name;
-        }
+        document.getElementById('welcomeSchoolName').textContent = "ST. VINCENT'S ACADEMY - ADMIN";
+        document.getElementById('hdrSchoolName').textContent = "ST. VINCENT'S ACADEMY";
         document.querySelectorAll('.js-session').forEach(el => el.textContent = data.academic_year);
       }).catch(() => {});
     }
@@ -1121,10 +1117,8 @@
         localStorage.removeItem('sva_admin_pin');
         apiCall('getBootstrapData').then(data => {
           BOOT = data;
-          if (data.school_name) {
-            document.getElementById('welcomeSchoolName').textContent = data.school_name;
-            document.getElementById('hdrSchoolName').textContent = data.school_name;
-          }
+          document.getElementById('welcomeSchoolName').textContent = "ST. VINCENT'S ACADEMY - ADMIN";
+          document.getElementById('hdrSchoolName').textContent = "ST. VINCENT'S ACADEMY";
           document.querySelectorAll('.js-session').forEach(el => el.textContent = data.academic_year);
           document.getElementById('deadlineInput').value = data.deadline || '';
           if (data.admin_notice) document.getElementById('noticeInput').value = data.admin_notice;
