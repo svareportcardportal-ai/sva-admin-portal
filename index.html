@@ -316,8 +316,8 @@
     .bottom-nav button {
       background: none; border: none; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-      padding: 6px 16px; border-radius: 999px; color: var(--muted);
-      transition: background .18s, color .18s; min-width: 62px;
+      padding: 6px 10px; border-radius: 999px; color: var(--muted);
+      transition: background .18s, color .18s; min-width: 54px;
     }
     .bottom-nav button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
     .bottom-nav button span { font-size: 10px; font-weight: 700; letter-spacing: 0.2px; }
@@ -634,15 +634,6 @@
           <p style="font-size:12px;color:var(--muted);margin:0 0 8px">These class items are not yet linked to any registered teacher profile and are still pending.</p>
           <div id="unassignedWrap"></div>
         </div>
-
-        <div class="card">
-          <h3 style="margin-top:0">Post Broadcast Notice (Shown in Portal)</h3>
-          <textarea id="noticeInput" placeholder="e.g. Final deadline for SEM 1 marks & HPC remarks is 15 March 2027."></textarea>
-          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn green" onclick="saveNotice()">Save Notice</button>
-            <button class="btn ghost" onclick="clearNotice()">Clear Notice</button>
-          </div>
-        </div>
       </div>
 
       <!-- TAB 3: STUDENT MANAGEMENT -->
@@ -824,20 +815,8 @@
         </div>
       </div>
 
-      <!-- TAB 6: DEADLINES, BRAND GIF ASSETS & LINKS -->
+      <!-- TAB 6: SETTINGS (DEADLINE, BROADCAST MESSAGE, STD 10 EXAM MODE) -->
       <div id="tab-settings" class="hidden">
-        <div class="card">
-          <h3 style="margin-top:0">Std 10 Exam Mode (Unit Test 1)</h3>
-          <p style="font-size:12px;color:var(--muted);margin:0 0 10px">
-            Decide whether <b>CLASS - X (Std 10)</b> has Unit Test 1 this session. When <b>OFF</b>, teachers enter <b>SEM 1 / Selection Exam out of 100</b> (board exam style) and the Unit (20) column is hidden.
-          </p>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <span id="std10ModeBadge" class="pill pend">—</span>
-            <button class="btn sm gold" onclick="setStd10Unit1(false)">Board Style (No Unit 1 • /100)</button>
-            <button class="btn sm ghost" onclick="setStd10Unit1(true)">Normal (Unit 20 + Exam 80)</button>
-          </div>
-        </div>
-
         <div class="card">
           <h3 style="margin-top:0">Global Deadline Management</h3>
           <div class="grid" style="align-items:end">
@@ -853,33 +832,23 @@
         </div>
 
         <div class="card">
-          <h3 style="margin-top:0">SVA Animated Crest GIF Assets</h3>
-          <p style="font-size:12px;color:var(--muted);margin:0 0 8px">All animated GIF assets from the Teacher App are bundled right here. Tap any crest to use it on the Welcome &amp; Login screens (the transparent GIF stays in the compact header for perfect dark/light mode blending).</p>
-          <div class="gif-grid" id="gifGallery">
-            <div class="gif-card selected" data-src="assets/SVA_Logo_Transparent.gif" onclick="pickCrest('assets/SVA_Logo_Transparent.gif')">
-              <img src="assets/SVA_Logo_Transparent.gif" alt="Transparent Animated Crest" />
-              <div style="font-weight:700;font-size:12px">Transparent Animated</div>
-              <div style="font-size:11px;color:var(--muted)">SVA_Logo_Transparent.gif</div>
-            </div>
-            <div class="gif-card" data-src="assets/SVA_Logo_Animated.gif" onclick="pickCrest('assets/SVA_Logo_Animated.gif')">
-              <img src="assets/SVA_Logo_Animated.gif" alt="Animated Crest" />
-              <div style="font-weight:700;font-size:12px">Standard Animated</div>
-              <div style="font-size:11px;color:var(--muted)">SVA_Logo_Animated.gif</div>
-            </div>
-            <div class="gif-card" data-src="assets/SVA_Logo_Animated_HD.gif" onclick="pickCrest('assets/SVA_Logo_Animated_HD.gif')">
-              <img src="assets/SVA_Logo_Animated_HD.gif" alt="HD Animated Crest" />
-              <div style="font-weight:700;font-size:12px">HD Animated Crest</div>
-              <div style="font-size:11px;color:var(--muted)">SVA_Logo_Animated_HD.gif</div>
-            </div>
+          <h3 style="margin-top:0">Broadcast Message (Shown in Portal)</h3>
+          <textarea id="noticeInput" placeholder="e.g. Final deadline for SEM 1 marks & HPC remarks is 15 March 2027."></textarea>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn green" onclick="saveNotice()">Save Notice</button>
+            <button class="btn ghost" onclick="clearNotice()">Clear Notice</button>
           </div>
         </div>
 
         <div class="card">
-          <h3 style="margin-top:0">Quick Links</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <a class="btn sm cisce" style="text-decoration:none" href="https://docs.google.com/spreadsheets/d/1h98GTnKDxOd1n5aS1qH3QwH--KPz94aNQlo9mUNXuuo/edit" target="_blank">📊 School Index Google Sheet</a>
-            <a class="btn sm ghost" style="text-decoration:none" href="https://shyammishra-ai.github.io/sva-report-card/" target="_blank">🌐 Teacher Upload Portal</a>
-            <a class="btn sm ghost" style="text-decoration:none" href="https://drive.google.com/drive/folders/1R4iCZiRGK4ZYqaDBD9EDuVu9TfTchViY" target="_blank">📁 Google Drive Root Folder</a>
+          <h3 style="margin-top:0">Std 10 Exam Mode (Unit Test 1)</h3>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px">
+            Decide whether <b>CLASS - X (Std 10)</b> has Unit Test 1 this session. When <b>OFF</b>, teachers enter <b>SEM 1 / Selection Exam out of 100</b> (board exam style) and the Unit (20) column is hidden.
+          </p>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span id="std10ModeBadge" class="pill pend">—</span>
+            <button class="btn sm gold" onclick="setStd10Unit1(false)">Board Style (No Unit 1 • /100)</button>
+            <button class="btn sm ghost" onclick="setStd10Unit1(true)">Normal (Unit 20 + Exam 80)</button>
           </div>
         </div>
       </div>
@@ -1001,6 +970,10 @@
     <button type="button" data-bnav="mmr" onclick="onBottomNav('compile')" aria-label="MMR">
       <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/></svg>
       <span>MMR</span>
+    </button>
+    <button type="button" data-bnav="settings" onclick="onBottomNav('settings')" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+      <span>Settings</span>
     </button>
   </nav>
 
@@ -1265,7 +1238,7 @@
   window.svaGoBack = goBack;
 
   function syncAdminNav_(tab) {
-    const group = tab === 'teachers' ? 'staff' : (tab === 'dashboard' ? 'status' : ((tab === 'students' || tab === 'subjects') ? 'records' : 'mmr'));
+    const group = tab === 'teachers' ? 'staff' : (tab === 'dashboard' ? 'status' : ((tab === 'students' || tab === 'subjects') ? 'records' : (tab === 'settings' ? 'settings' : 'mmr')));
     document.querySelectorAll('#bottomNav button').forEach(b => b.classList.toggle('active', b.dataset.bnav === group));
     const visMap = {
       dashboard: group === 'status',
@@ -1273,7 +1246,7 @@
       students: group === 'records',
       subjects: group === 'records',
       compile: group === 'mmr',
-      settings: group === 'mmr',
+      settings: group === 'settings',
     };
     document.querySelectorAll('#mainNav button').forEach(b => {
       b.classList.toggle('hidden', !visMap[b.dataset.tab]);
