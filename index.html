@@ -2006,6 +2006,11 @@
     });
   }
 
+  function isGradeSubject_(subName) {
+    const s = String(subName || '').trim();
+    return /\bg\.?\s*k\.?\b|general\s*knowledge|value\s*ed|v\.?\s*ed|s\.?\s*u\.?\s*p\.?\s*w|\bdrawing\b/i.test(s);
+  }
+
   function renderCompiledTable() {
     if (!LAST_COMPILED) return;
     const res = LAST_COMPILED;
@@ -2028,7 +2033,8 @@
           html += `<td style="color:var(--danger);font-weight:800">Ab</td>`;
         } else {
           const subGraded = isGraded || sr.evalMode === 'GRADED';
-          const val = subGraded ? (sr.grade || '-') : (sr.score !== '' ? `${sr.score} (${sr.grade||'-'})` : '-');
+          const showG = isGradeSubject_(sr.subject);
+          const val = subGraded ? (sr.grade || '-') : (sr.score !== '' ? (showG ? `${sr.score} (${sr.grade||'-'})` : `${sr.score}`) : '-');
           const miss = val === '-';
           html += `<td class="${miss?'missing':''}">${escHtml(val)}</td>`;
         }
@@ -2058,9 +2064,10 @@
           ? `<tr><td class="left">${escHtml(sr.subject)}</td><td style="color:var(--danger);font-weight:800">Ab</td></tr>`
           : `<tr><td class="left">${escHtml(sr.subject)}</td><td>100</td><td style="color:var(--danger);font-weight:800">Ab</td><td>${sr.classHighest||0}</td><td style="color:var(--danger);font-weight:800">Ab</td></tr>`;
       }
+      const showG = isGradeSubject_(sr.subject);
       return (isGraded || sr.evalMode === 'GRADED')
         ? `<tr><td class="left">${escHtml(sr.subject)}</td><td><b>${sr.grade||'-'}</b></td></tr>`
-        : `<tr><td class="left">${escHtml(sr.subject)}</td><td>100</td><td>${sr.score!==''?sr.score:'-'}</td><td>${sr.classHighest||0}</td><td><b>${sr.grade||'-'}</b></td></tr>`;
+        : `<tr><td class="left">${escHtml(sr.subject)}</td><td>100</td><td>${sr.score!==''?sr.score:'-'}</td><td>${sr.classHighest||0}</td><td><b>${showG ? (sr.grade||'-') : '—'}</b></td></tr>`;
     }).join('');
     let chart = '';
     if (!isGraded && st.subjects.length) {
