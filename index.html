@@ -774,6 +774,18 @@
       <!-- TAB 6: DEADLINES, BRAND GIF ASSETS & LINKS -->
       <div id="tab-settings" class="hidden">
         <div class="card">
+          <h3 style="margin-top:0">Std 10 Exam Mode (Unit Test 1)</h3>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px">
+            Decide whether <b>CLASS - X (Std 10)</b> has Unit Test 1 this session. When <b>OFF</b>, teachers enter <b>SEM 1 / Selection Exam out of 100</b> (board exam style) and the Unit (20) column is hidden.
+          </p>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span id="std10ModeBadge" class="pill pend">—</span>
+            <button class="btn sm gold" onclick="setStd10Unit1(false)">Board Style (No Unit 1 • /100)</button>
+            <button class="btn sm ghost" onclick="setStd10Unit1(true)">Normal (Unit 20 + Exam 80)</button>
+          </div>
+        </div>
+
+        <div class="card">
           <h3 style="margin-top:0">Global Deadline Management</h3>
           <div class="grid" style="align-items:end">
             <div>
@@ -2161,8 +2173,25 @@
       </div>`).join('');
   }
 
+  function renderStd10ModeBadge_() {
+    const b = document.getElementById('std10ModeBadge');
+    if (!b || !BOOT) return;
+    const on = Boolean(BOOT.std10_unit1_enabled);
+    b.className = `pill ${on ? 'info' : 'ok'}`;
+    b.textContent = on ? 'UNIT 1 ENABLED (20 + 80)' : 'BOARD STYLE — NO UNIT 1 (/100)';
+  }
+  function setStd10Unit1(enabled) {
+    toast('Updating Std 10 exam mode...');
+    apiCall('setSetting', 'std10_unit1_enabled', enabled ? 'YES' : 'NO').then(() => {
+      if (BOOT) BOOT.std10_unit1_enabled = Boolean(enabled);
+      renderStd10ModeBadge_();
+      toast(enabled ? 'Std 10 set to Unit (20) + Exam (80).' : 'Std 10 set to Board Style (Exam /100).');
+    }).catch(e => toast('Error: ' + e.message, 4500));
+  }
+
   /* DEADLINES & SETTINGS */
   function renderSettings() {
+    renderStd10ModeBadge_();
     if (!DASH) return;
     const raw = DASH.deadline || '';
     const d = new Date(raw);
