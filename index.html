@@ -129,6 +129,17 @@
       border-radius: 22px; padding: 20px 20px 22px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       box-shadow: 0 18px 40px rgba(0,0,0,0.4); z-index: 2; text-align: center;
     }
+    .auth-tabs {
+      display: flex; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 999px; padding: 3px; gap: 3px; margin: 0 0 14px;
+    }
+    .auth-tabs button {
+      flex: 1; background: transparent; border: none; color: rgba(255,255,255,0.84);
+      font-size: 12px; font-weight: 800; padding: 7px 6px; border-radius: 999px; cursor: pointer;
+      transition: background .18s, color .18s; white-space: nowrap;
+    }
+    .auth-tabs button.active { background: var(--gold-grad); color: #1b1605; }
+    .pw-match-msg { font-size: 11.5px; font-weight: 700; min-height: 16px; margin: -6px 0 8px; text-align: center; }
     .cap-badge { width: 56px; height: 56px; border-radius: 50%; margin: -4px auto 10px; background: rgba(255,255,255,0.14); border: 2px solid var(--gold-1); display: flex; align-items: center; justify-content: center; }
     .glass-login h2 { margin: 0 0 14px; font-size: 18px; font-weight: 700; }
     .pill-input {
@@ -331,46 +342,79 @@
       <div class="cap-badge">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
       </div>
-      <h2>Admin Login</h2>
-      <div class="pill-input">
-        <input type="email" id="loginEmail" placeholder="Admin Email ID" autocomplete="email" />
-      </div>
-      <div class="pill-input">
-        <input type="password" id="loginPin" placeholder="4-Digit PIN" onkeydown="if(event.key==='Enter') doAdminLogin()" />
-        <button class="eye-btn" type="button" onclick="togglePinVis()" aria-label="Show or hide PIN">👁</button>
-      </div>
-      <div class="login-row">
-        <label><input type="checkbox" id="rememberMe" checked /> Remember Me</label>
-        <button class="forgot-link" type="button" onclick="openForgotModal()">Forgot PIN?</button>
-      </div>
-      <button class="gold-cta" onclick="doAdminLogin()">&#10140; LOGIN</button>
-      <div class="hero-note">Authorized Principal / Admin only &bull; CISCE &amp; CBSE &bull; Session <span class="js-session">2026-27</span></div>
-    </div>
-  </div>
 
-  <!-- FORGOT PIN EMAIL OTP MODAL -->
-  <div id="forgotModal" class="modal-bg hidden" onclick="if(event.target===this) closeForgotModal()">
-    <div class="modal" style="max-width:390px">
-      <h3>Reset PIN via Email OTP</h3>
-      <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px">Enter your registered admin email to receive a 6-digit OTP.</p>
-      <div class="form-group">
-        <label>Email Address</label>
-        <input type="email" id="otpEmail" placeholder="principal@school.edu" style="margin-bottom:10px" />
+      <div class="auth-tabs" id="authTabs">
+        <button type="button" class="active" data-auth="login" onclick="switchAuthTab('login')">Login</button>
+        <button type="button" data-auth="create" onclick="switchAuthTab('create')">Create</button>
+        <button type="button" data-auth="reset" onclick="switchAuthTab('reset')">Reset</button>
       </div>
-      <button class="btn gold full" style="margin-bottom:12px" onclick="requestOtp()">Send 6-Digit OTP</button>
 
-      <div id="otpStep2" class="hidden" style="border-top:1px solid var(--border);padding-top:12px">
-        <div class="form-group">
-          <label>6-Digit OTP</label>
-          <input type="text" id="otpCode" placeholder="Enter OTP from email" style="margin-bottom:8px" />
+      <!-- TAB: LOGIN -->
+      <div id="auth-pane-login">
+        <h2>Admin Login</h2>
+        <div class="pill-input">
+          <input type="email" id="loginEmail" placeholder="Admin Email ID" autocomplete="email" oninput="syncAuthEmail_(this.value)" />
         </div>
-        <div class="form-group">
-          <label>New PIN (4+ digits)</label>
-          <input type="password" id="otpNewPin" placeholder="Enter new PIN" style="margin-bottom:12px" />
+        <div class="pill-input">
+          <input type="password" id="loginPin" placeholder="Password" onkeydown="if(event.key==='Enter') doAdminLogin()" />
+          <button class="eye-btn" type="button" onclick="toggleInputVis('loginPin')" aria-label="Show or hide password">👁</button>
         </div>
-        <button class="btn full" onclick="submitOtpReset()">Reset PIN</button>
+        <div class="login-row">
+          <label><input type="checkbox" id="rememberMe" checked /> Remember Me</label>
+          <button class="forgot-link" type="button" onclick="switchAuthTab('reset')">Forgot Password?</button>
+        </div>
+        <button class="gold-cta" onclick="doAdminLogin()">&#10140; LOGIN</button>
+        <div class="hero-note">Authorized Principal / Admin only &bull; CISCE &amp; CBSE &bull; Session <span class="js-session">2026-27</span></div>
       </div>
-      <button class="btn ghost full" style="margin-top:8px" onclick="closeForgotModal()">Close</button>
+
+      <!-- TAB: CREATE PASSWORD -->
+      <div id="auth-pane-create" class="hidden">
+        <h2>Create Admin Password</h2>
+        <div class="pill-input">
+          <input type="email" id="createEmail" placeholder="Authorized Admin Email ID" autocomplete="email" oninput="syncAuthEmail_(this.value)" />
+        </div>
+        <div class="pill-input">
+          <input type="password" id="createPw1" placeholder="New Password (min 8 chars)" oninput="checkPwMatch_('createPw1','createPw2','createMatchMsg')" />
+          <button class="eye-btn" type="button" onclick="toggleInputVis('createPw1')" aria-label="Show or hide password">👁</button>
+        </div>
+        <div class="pill-input">
+          <input type="password" id="createPw2" placeholder="Confirm Password" oninput="checkPwMatch_('createPw1','createPw2','createMatchMsg')" onkeydown="if(event.key==='Enter') doCreateAdminPassword()" />
+          <button class="eye-btn" type="button" onclick="toggleInputVis('createPw2')" aria-label="Show or hide password">👁</button>
+        </div>
+        <div id="createMatchMsg" class="pw-match-msg"></div>
+        <div class="login-row">
+          <label><input type="checkbox" id="createRememberMe" checked /> Remember Me</label>
+          <button class="forgot-link" type="button" onclick="switchAuthTab('login')">Have password?</button>
+        </div>
+        <button class="gold-cta" onclick="doCreateAdminPassword()">&#10003; CREATE &amp; LOGIN</button>
+        <div class="hero-note">Pre-authorized Admin emails only &bull; No email probing</div>
+      </div>
+
+      <!-- TAB: RESET PASSWORD (EMAIL OTP) -->
+      <div id="auth-pane-reset" class="hidden">
+        <h2>Reset Admin Password</h2>
+        <div class="pill-input">
+          <input type="email" id="otpEmail" placeholder="Authorized Admin Email ID" autocomplete="email" oninput="syncAuthEmail_(this.value)" />
+        </div>
+        <button class="gold-cta" type="button" style="margin-bottom:10px;padding:11px;font-size:13.5px" onclick="requestOtp()">Send 6-Digit OTP</button>
+
+        <div id="otpStep2" class="hidden" style="border-top:1px solid rgba(255,255,255,0.22);padding-top:12px;margin-top:4px">
+          <div class="pill-input">
+            <input type="text" id="otpCode" placeholder="Enter 6-Digit OTP" inputmode="numeric" />
+          </div>
+          <div class="pill-input">
+            <input type="password" id="otpNewPin" placeholder="New Password (min 8 chars)" oninput="checkPwMatch_('otpNewPin','otpNewPin2','resetMatchMsg')" />
+            <button class="eye-btn" type="button" onclick="toggleInputVis('otpNewPin')" aria-label="Show or hide password">👁</button>
+          </div>
+          <div class="pill-input">
+            <input type="password" id="otpNewPin2" placeholder="Confirm New Password" oninput="checkPwMatch_('otpNewPin','otpNewPin2','resetMatchMsg')" onkeydown="if(event.key==='Enter') submitOtpReset()" />
+            <button class="eye-btn" type="button" onclick="toggleInputVis('otpNewPin2')" aria-label="Show or hide password">👁</button>
+          </div>
+          <div id="resetMatchMsg" class="pw-match-msg"></div>
+          <button class="gold-cta" type="button" onclick="submitOtpReset()">&#10003; RESET PASSWORD</button>
+        </div>
+        <div class="hero-note">OTP expires in 10 minutes &bull; Check Spam/Promotions if not seen</div>
+      </div>
     </div>
   </div>
 
@@ -907,21 +951,43 @@
     el._t = setTimeout(() => el.style.display = 'none', ms);
   }
 
-  function togglePinVis() {
-    const inp = document.getElementById('loginPin');
+  function toggleInputVis(id) {
+    const inp = document.getElementById(id);
     if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
   }
-  function openForgotModal() {
-    const em = document.getElementById('loginEmail').value.trim();
-    if (em) document.getElementById('otpEmail').value = em;
-    document.getElementById('otpStep2').classList.add('hidden');
-    document.getElementById('forgotModal').classList.remove('hidden');
+  function togglePinVis() { toggleInputVis('loginPin'); }
+  function syncAuthEmail_(val) {
+    ['loginEmail', 'createEmail', 'otpEmail'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.value !== val) el.value = val;
+    });
   }
-  function closeForgotModal() {
-    document.getElementById('forgotModal').classList.add('hidden');
+  function switchAuthTab(tab) {
+    ['login', 'create', 'reset'].forEach(t => {
+      const pane = document.getElementById('auth-pane-' + t);
+      if (pane) pane.classList.toggle('hidden', t !== tab);
+    });
+    document.querySelectorAll('#authTabs button').forEach(b => {
+      b.classList.toggle('active', b.dataset.auth === tab);
+    });
   }
+  function checkPwMatch_(id1, id2, msgId) {
+    const p1 = (document.getElementById(id1).value || '').trim();
+    const p2 = (document.getElementById(id2).value || '').trim();
+    const msg = document.getElementById(msgId);
+    if (!p2) { msg.innerHTML = ''; return; }
+    if (p1 === p2) {
+      msg.innerHTML = p1.length >= 8
+        ? `<span style="color:#86efac">✓ Passwords match</span>`
+        : `<span style="color:#fde68a">Minimum 8 characters required</span>`;
+    } else {
+      msg.innerHTML = `<span style="color:#fca5a5">✕ Passwords do not match</span>`;
+    }
+  }
+  function openForgotModal() { switchAuthTab('reset'); }
+  function closeForgotModal() { switchAuthTab('login'); }
   function requestOtp() {
-    const em = document.getElementById('otpEmail').value.trim();
+    const em = document.getElementById('otpEmail').value.trim().toLowerCase();
     if (!em || !em.includes('@')) return toast('Enter a valid email address.');
     toast('Sending 6-digit OTP...');
     apiCall('sendPinResetOtp', em).then(res => {
@@ -931,18 +997,56 @@
     }).catch(e => toast('OTP error: ' + e.message, 5000));
   }
   function submitOtpReset() {
-    const em = document.getElementById('otpEmail').value.trim();
+    const em = document.getElementById('otpEmail').value.trim().toLowerCase();
     const code = document.getElementById('otpCode').value.trim();
     const np = document.getElementById('otpNewPin').value.trim();
-    if (!code || np.length < 4) return toast('Enter the OTP and a 4+ digit new PIN.');
-    toast('Resetting PIN...');
+    const np2 = document.getElementById('otpNewPin2').value.trim();
+    if (!code) return toast('Enter the 6-digit OTP.');
+    if (np.length < 8) return toast('New password must be at least 8 characters.');
+    if (np !== np2) return toast('Passwords do not match.');
+    toast('Resetting password...');
     apiCall('resetPinWithOtp', em, code, np).then(res => {
       if (res && res.error) return toast(res.error, 4500);
-      toast((res && res.message) || 'PIN reset! Please log in.', 4500);
-      document.getElementById('loginEmail').value = em;
+      toast((res && res.message) || 'Password reset! Please log in.', 4500);
+      syncAuthEmail_(em);
       document.getElementById('loginPin').value = '';
-      closeForgotModal();
+      document.getElementById('otpCode').value = '';
+      document.getElementById('otpNewPin').value = '';
+      document.getElementById('otpNewPin2').value = '';
+      document.getElementById('resetMatchMsg').innerHTML = '';
+      document.getElementById('otpStep2').classList.add('hidden');
+      switchAuthTab('login');
     }).catch(e => toast('Reset error: ' + e.message, 5000));
+  }
+  function doCreateAdminPassword() {
+    const email = document.getElementById('createEmail').value.trim().toLowerCase();
+    const p1 = document.getElementById('createPw1').value.trim();
+    const p2 = document.getElementById('createPw2').value.trim();
+    const remember = document.getElementById('createRememberMe').checked;
+    if (!email || !email.includes('@')) return toast('Enter a valid Admin email address.');
+    if (p1.length < 8) return toast('Password must be at least 8 characters.');
+    if (p1 !== p2) return toast('Passwords do not match.');
+    toast('Creating Admin password...');
+    apiCall('createAdminPassword', email, p1, p2).then(res => {
+      if (res && res.error) return toast(res.error, 4500);
+      if (res.token) localStorage.setItem('sva_admin_token', res.token);
+      ADMIN = (res && res.profile) ? res.profile : { email, name: 'Admin', role: 'ADMIN' };
+      ADMIN.role = 'ADMIN';
+      localStorage.setItem('sva_admin_profile', JSON.stringify(ADMIN));
+      if (remember) localStorage.setItem('sva_admin_remember', '1');
+      else localStorage.removeItem('sva_admin_remember');
+      localStorage.removeItem('sva_admin_pin');
+      apiCall('getBootstrapData').then(data => {
+        BOOT = data;
+        document.getElementById('welcomeSchoolName').textContent = "ST. VINCENT'S ACADEMY - ADMIN";
+        document.getElementById('hdrSchoolName').textContent = "ST. VINCENT'S ACADEMY";
+        document.querySelectorAll('.js-session').forEach(el => el.textContent = data.academic_year);
+        document.getElementById('deadlineInput').value = data.deadline || '';
+        if (data.admin_notice) document.getElementById('noticeInput').value = data.admin_notice;
+        toast('Welcome, ADMIN!');
+        goScreen('portal');
+      }).catch(e => toast('Data load error: ' + e.message, 5000));
+    }).catch(e => toast('Create error: ' + e.message, 5000));
   }
   function setLoginBoard(b) {
     SELECTED_BOARD = b;
