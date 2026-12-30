@@ -740,8 +740,9 @@
             <h3 style="margin:0">Master Marksheet Preview &amp; One-Click Exports</h3>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <button class="btn sm" onclick="loadCompiled()">Compile Preview</button>
-              <button class="btn sm amber" onclick="doExport('PDF')">Export Class PDF</button>
-              <button class="btn sm amber" onclick="doExport('DOCX')">Export Class DOCX</button>
+              <button class="btn sm gold" onclick="exportMMRXlsx_()">📥 Export MMR (.xlsx)</button>
+              <button class="btn sm amber" onclick="doExport('PDF')">Export PDF</button>
+              <button class="btn sm amber" onclick="doExport('DOCX')">Export DOCX</button>
             </div>
           </div>
           <div class="grid" style="margin-top:12px">
@@ -2214,6 +2215,21 @@
         ${chart}
       </div>`;
     document.getElementById('previewModalBg').classList.remove('hidden');
+  }
+
+  function exportMMRXlsx_() {
+    const cid = document.getElementById('cmpClassSel').value;
+    const mode = document.getElementById('cmpModeSel').value;
+    if (!cid) return toast('Select a class first.');
+    toast(`Generating MMR Excel (.xlsx) for ${getClassName(cid)}...`, 5000);
+    apiCall('exportMMRExcel', cid, mode).then(res => {
+      EXPORT_HISTORY.unshift({ name: res.name, url: res.downloadUrl || res.url, at: new Date().toLocaleString() });
+      EXPORT_HISTORY = EXPORT_HISTORY.slice(0, 25);
+      localStorage.setItem('sva_admin_exports', JSON.stringify(EXPORT_HISTORY));
+      renderExportHistory();
+      toast(`${res.name} ready! Downloading...`, 4000);
+      window.open(res.downloadUrl || res.url, '_blank');
+    }).catch(e => toast('MMR Excel error: ' + e.message, 5500));
   }
 
   function doExport(fmt) {
